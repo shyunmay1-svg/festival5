@@ -795,7 +795,6 @@
       ]
     };
 
-    // 🌐 [핵심 수정] 누리집 전체에서 사용되는 텍스트 및 초기 데이터의 완전한 영문 매핑
     const EN_TRANSLATIONS = {
       "원행": "Wonhaeng",
       "원주시 축제·행사 통합 가이드": "Wonju Festival & Event Guide",
@@ -821,3 +820,1544 @@
       "원행 · 강원대학교 원주캠퍼스 리빙랩 프로젝트 (TEAM.24 — 박수현 · 최지원 · 안주환)": "Wonhaeng · Kangwon National University Wonju Campus Living Lab Project (TEAM.24 — Suhyun Park · Jiwon Choi · Juhwan An)",
       "실제 수집 데이터 기반 · 인스타/네이버 리뷰/구글 지도 연동 지원": "Curated local event data · Instagram, Naver Reviews & Google Maps integration",
       "내 설정": "My Settings",
+      "AI 맞춤 추천": "AI Curator",
+      "현재 진행중": "Ongoing",
+      "진행 예정 행사": "Upcoming",
+      "Gemini Live 동기화": "Gemini Live Sync",
+      "기본 실데이터 로드됨": "Default local data loaded",
+      "건": "",
+      "다크": "Dark",
+      "라이트": "Light",
+      "모든 주최·출처": "All Organizers",
+      "원주시청 주요문화행사": "Wonju City Hall",
+      "원주관광 축제·행사": "Wonju Tourism",
+      "원주문화재단": "Wonju Cultural Foundation",
+      "대학교·지역 청년": "Campus & Youth",
+      "월 이동 시 자동 동기화": "Auto-sync on month change",
+      "💡 막대·행사명 선택 시 상세보기": "💡 Click any event bar for details",
+      "일": "Sun",
+      "월": "Mon",
+      "화": "Tue",
+      "수": "Wed",
+      "목": "Thu",
+      "금": "Fri",
+      "토": "Sat",
+      "지난 행사 (무채색)": "Past Events (Muted)",
+      "📍 어떤 축제가 어디서 열릴까요?": "📍 What's Happening & Where?",
+      "선택한 날짜 일정": "Selected Date",
+      "이번 달 전체 보기": "All This Month",
+      "원주 지역 공식 행사 데이터 출처 바로가기": "Official Wonju Event Data Sources",
+      "원주시청, 원주관광, 원주문화재단 및 지역 대학 홍보 공고를 수집·정리하여 제공합니다.": "Aggregated from Wonju City Hall, Wonju Tourism, Wonju Cultural Foundation, and local university announcements.",
+      "행사명": "Event Title",
+      "📅 기간 및 요일": "📅 Dates",
+      "📍 개최 장소": "📍 Venue",
+      "🏛️ 주최 · 출처": "🏛️ Organizer",
+      "🎟️ 관람료 · 대상": "🎟️ Admission & Audience",
+      "행사 소개": "About This Event",
+      "실시간 후기 · SNS · 길찾기 바로가기": "Reviews · Social · Directions",
+      "📸 인스타그램 보기": "📸 Instagram",
+      "📝 네이버 블로그 리뷰": "📝 Naver Blog Reviews",
+      "🗺️ 구글 지도 위치": "🗺️ Google Maps",
+      "🔗 공식 누리집 공고": "🔗 Official Website",
+      "✨ Gemini AI 한눈에 요약 & 방문 꿀팁": "✨ Gemini AI Highlights & Visit Tips",
+      "Gemini AI 요약 생성": "Generate AI Summary",
+      "일정 지우기": "Hide Event",
+      "일정 정보 복사하기": "Copy Info",
+      "숨기기": "Hide",
+      "진행중": "Ongoing",
+      "진행예정": "Upcoming",
+      "종료": "Ended",
+      "월별 추가 수집 일정": "Additional Monthly Events",
+      "기본 달력 외에 해당 월에 추가로 수집된 원주 지역 플리마켓·버스킹·캠퍼스 반짝 행사를 확인하고 달력에 담을 수 있습니다.": "Browse extra local flea markets, busking sessions, and campus pop-ups collected for this month and add them to your calendar.",
+      "✍️ 새 단기 행사 직접 등록하기": "✍️ Add a New Event",
+      "+ 달력에 등록": "+ Add to Calendar",
+      "등록됨": "Added",
+      "+ 달력 추가": "+ Add",
+      "Gemini API 실시간 큐레이션": "Gemini API Live Curation",
+      "나에게 딱 맞는 원주 행사 AI 추천": "AI Personalized Wonju Event Recommendations",
+      "조건에 맞춰 원주시 축제·문화행사 코스를 Gemini AI가 추천하고 달력에 바로 추가할 수 있게 정리합니다.": "Gemini AI recommends Wonju festival and cultural itineraries tailored to your preferences so you can add them straight to your calendar.",
+      "누구와 함께 가시나요?": "Who are you going with?",
+      "🎓 대학생·청년 (친구/데이트)": "🎓 College Students & Youth (Friends / Date)",
+      "👨‍👩‍👧‍👦 원주시민 가족 (아이·부모님)": "👨‍👩‍👧‍👦 Family (Kids & Parents)",
+      "🧳 타지 관광객 (원주 여행)": "🧳 Travelers Visiting Wonju",
+      "🎧 혼자 즐기는 전시·공연 산책": "🎧 Solo Exhibition & Concert Stroll",
+      "언제 방문 예정인가요?": "When are you planning to visit?",
+      "12월 연말 · 크리스마스": "December Year-End & Christmas",
+      "이번 주 · 가까운 주말": "This Week & Upcoming Weekend",
+      "무료 입장 행사 위주": "Free Admission Events",
+      "원하는 분위기나 지역 (선택)": "Preferred Vibe or Area (Optional)",
+      "✨ Gemini API 연동 AI 추천 받기": "✨ Get AI Recommendations",
+      "내 프로필 · 숨김 목록 저장": "My Profile · Hidden Events Backup",
+      "개인 API 키 설정": "Personal API Key Settings",
+      "현재 프로필": "Current Profile",
+      "게스트": "Guest",
+      "내 Gemini API 키 (AIza... 또는 AQ....)": "Your Gemini API Key (AIza... or AQ....)",
+      "이 기기에 키 기억하기 (공용 PC에서는 끄세요)": "Remember key on this device (uncheck on shared PCs)",
+      "AI Studio에서 복사한 Gemini API 키(AIza... 또는 AQ....)를 넣으면 서버 환경변수가 없어도 AI 추천·요약·번역이 바로 작동합니다. 키는 AI 요청 시에만 서버로 전달되며 서버에 저장되지 않습니다.": "Paste your Gemini API key from AI Studio (AIza... or AQ....) to enable AI curation, summaries, and live translation even without server env vars. Your key is never stored on the server.",
+      "저장하고 적용": "Save & Apply",
+      "게스트로 전환": "Switch to Guest",
+      "숨김 목록 백업 · 다른 기기로 옮기기": "Backup & Transfer Hidden Events",
+      "📤 내보내기(복사)": "📤 Export (Copy)",
+      "📥 가져오기(합치기)": "📥 Import (Merge)",
+      "🗑️ 이 프로필 데이터 삭제": "🗑️ Clear Profile Data",
+      "원주시청": "Wonju City Hall",
+      "원주관광": "Wonju Tourism",
+      "대학교·지역": "Campus & Local",
+      "무료": "Free",
+      "무료 입장": "Free Admission",
+      "무료 관람": "Free Admission",
+      "무료 (일부 체험 사전신청)": "Free (Reservation required for select activities)",
+      "야외 무료 / 체험 유료": "Outdoor Free / Paid Workshops",
+      "전석 5,000원 (대학생 50% 할인)": "5,000 KRW all seats (50% student discount)",
+      "전 연령": "All Ages",
+      "전 연령 · 가족 · 청년": "All Ages · Families · Youth",
+      "원주시민 · 관광객 · 청년": "Wonju Residents · Tourists · Youth",
+      "대학생 · 청년 · 시민": "University Students · Youth · Citizens",
+      "청년 · 관광객 · 가족": "Youth · Tourists · Families",
+      "전 연령 · 가족 · 연인": "All Ages · Families · Couples",
+      "원주시민 · 대학생 · 가족": "Wonju Residents · Students · Families",
+      "대학생 · 지역 청년 · 예비창업자": "University Students · Local Youth · Founders",
+      "가족 · 연인 · 관광객": "Families · Couples · Tourists",
+      "전 연령 · 관광객 · 청년": "All Ages · Tourists · Youth",
+      "대학생 · 청년 · 관광객": "Students · Youth · Tourists",
+      "청년 · 커플 · 가족": "Youth · Couples · Families",
+      "원주시민 · 관광객": "Wonju Residents · Tourists",
+      "2026 원주그림책페스티벌 <새로운 독자, 환대의 노래>": "2026 Wonju Picture Book Festival <New Readers, Songs of Hospitality>",
+      "원주 남산골문화센터 일원": "Namsangol Cultural Center area, Wonju",
+      "원주시 대표 그림책 문화축제로 주제전시, 그림책 작가와의 만남, 야외 독서 체험 및 시민 참여 프로그램이 남산골문화센터 일원에서 열립니다.": "Wonju's flagship picture book festival featuring themed exhibitions, author talks, outdoor reading activities, and citizen programs around Namsangol Cultural Center.",
+      "황금빛 물결: 반계리 은행나무 아트 오브제 프로젝트": "Golden Waves: Bangyeri Ginkgo Tree Art Object Project",
+      "원주문화재단 및 문막 반계리 일원": "Wonju Cultural Foundation & Bangye-ri, Munmak",
+      "천연기념물 반계리 은행나무의 계절적 아름다움을 현대 미술 아트 오브제와 지역 예술가들의 설치 작품으로 재해석한 기획 전시입니다.": "Special exhibition reinterpreting the seasonal beauty of the natural monument Bangye-ri Ginkgo Tree through contemporary art objects and installations by local artists.",
+      "연세 기획전시 <그림책이 펼치는 환대의 시간>": "Yonsei Special Exhibition <Time of Hospitality Unfolded by Picture Books>",
+      "연세대학교 미래캠퍼스 매지호수 일대": "Maeji Lake area, Yonsei University Mirae Campus",
+      "지역 대학(연세대 미래캠퍼스)과 원주문화재단이 협력해 매지호수 산책로 일대에서 선보이는 야외 그림책 명장면 기획 전시입니다.": "Outdoor picture book scene exhibition along Maeji Lake walking trails presented by Yonsei University Mirae Campus and Wonju Cultural Foundation.",
+      "김영준 작가 초대전 「마침내, 빛은 사랑이어라」": "Artist Kim Young-jun Solo Exhibition 'Finally, Light Is Love'",
+      "원주 치악예술관 전시실": "Exhibition Hall, Chiak Art Center, Wonju",
+      "빛과 색채를 주제로 한 김영준 작가의 회화 및 조형 작품 초대전으로 치악예술관 전시실에서 진행됩니다.": "Solo exhibition of paintings and sculptural works exploring light and color by Kim Young-jun at Chiak Art Center.",
+      "미로, 기웃 (2회차) — 중앙동 미로예술시장 주말 축제": "Miro, Peek (Round 2) — Jungang-dong Miro Arts Market Weekend Festival",
+      "원주 중앙동 미로예술원주시장 일원": "Miro Arts Market area, Jungang-dong, Wonju",
+      "원주 중앙시장 2층 미로예술시장 골목 곳곳에서 공예 플리마켓, 버스킹, 골목 투어 체험이 어우러지는 주말 문화축제입니다.": "Weekend cultural festival across the 2nd-floor alleys of Miro Arts Market featuring craft flea markets, busking, and alley tours.",
+      "2026 원주 윈터 라이트 & 행구수변공원 빛축제": "2026 Wonju Winter Light & Haenggu Waterside Park Light Festival",
+      "원주 행구수변공원 및 혁신도시 미리내공원 일원": "Haenggu Waterside Park & Mirinae Park (Innovation City), Wonju",
+      "연말 야간 경관 조명 포토존과 주말 캐럴 버스킹, 청년 핸드메이드 플리마켓이 함께 열리는 원주 겨울 대표 빛 축제입니다.": "Wonju's signature winter light festival featuring year-end illuminations, photo zones, weekend carol busking, and youth handmade flea markets.",
+      "원주시립교향악단 송년 특별음악회 <겨울의 선율>": "Wonju Philharmonic Orchestra Year-End Special Concert <Melodies of Winter>",
+      "원주 백운아트홀": "Baekun Art Hall, Wonju",
+      "한 해를 마무리하며 원주시립교향악단이 선보이는 송년 클래식 갈라 콘서트입니다.": "Year-end classical gala concert performed by the Wonju Philharmonic Orchestra to close out the year.",
+      "강원대 원주캠퍼스 · 지역청년 연말 창업·메이커 페어": "KNU Wonju Campus & Local Youth Year-End Startup & Maker Fair",
+      "강원대학교 원주캠퍼스 중앙도서관 광장 및 창업보육센터": "Central Library Plaza & Startup Incubation Center, KNU Wonju Campus",
+      "원주권 대학생 캡스톤 디자인 시제품 전시와 로컬 크리에이터 네트워킹, 플리마켓이 열리는 청년 페어입니다.": "Youth fair showcasing university capstone prototypes, local creator networking, and a flea market.",
+      "원주한지테마파크 크리스마스 한지 조명 위크": "Wonju Hanji Theme Park Christmas Hanji Light Week",
+      "원주한지테마파크 일원 (한지공원길 151)": "Wonju Hanji Theme Park (151 Hanjigongwon-gil), Wonju",
+      "전통 닥종이 한지로 제작한 크리스마스 트리 및 대형 등불 전시와 한지 무드등 만들기 체험이 진행됩니다.": "Exhibition of Christmas trees and large lanterns crafted from traditional mulberry Hanji paper, plus Hanji mood-lamp workshops.",
+      "2026 원주 만두축제 (원주 대표 먹거리 축제)": "2026 Wonju Dumpling Festival (Wonju Signature Food Festival)",
+      "원주 중앙동 전통시장 · 문화의거리 일원": "Jungang-dong Traditional Market & Culture Street, Wonju",
+      "'만두는 원주, 원주는 만두'를 주제로 전통 만두부터 세계 만두, 라이브 쿠킹쇼, 야시장 먹거리 부스가 펼쳐지는 원주 대표 가을 축제입니다.": "Wonju's signature autumn food festival featuring traditional and global dumplings, live cooking shows, and night market food booths.",
+      "원주 중앙동 청춘 야시장 & 어쿠스틱 버스킹": "Jungang-dong Youth Night Market & Acoustic Busking",
+      "원주 중앙동 문화의거리 상설무대": "Permanent Stage, Jungang-dong Culture Street, Wonju",
+      "지역 청년 뮤지션 라이브 버스킹과 로컬 간식 부스가 어우러지는 주말 야간 행사입니다.": "Weekend night event combining live acoustic busking by local youth musicians with local snack booths.",
+      "미로예술시장 연말 굿즈 플리마켓 <겨울 산책>": "Miro Arts Market Year-End Goods Flea Market <Winter Stroll>",
+      "원주 중앙시장 2층 미로예술시장": "Miro Arts Market (2F), Wonju Jungang Market",
+      "원주 로컬 공방 작가들의 연말 크리스마스 소품·다이어리 마켓과 원데이 클래스가 열립니다.": "Year-end Christmas goods and planner market by local Wonju craft studios along with one-day workshops.",
+      "치악산 구룡사 제야의 종 타종 및 해맞이 문화행사": "Chiaksan Guryongsa New Year's Eve Bell Ringing & Sunrise Cultural Event",
+      "치악산 구룡사 및 치악종각 일원": "Guryongsa Temple & Chiak Bell Pavilion, Mt. Chiak",
+      "한 해를 보내며 타종식, 국악 축하 공연, 따뜻한 차 나눔이 함께 열리는 연말 특별 행사입니다.": "Year-end cultural event featuring bell-ringing ceremonies, traditional Korean music performances, and warm tea sharing."
+    };
+
+    const EN_PLACEHOLDERS = {
+      "행사명, 장소 검색...": "Search events or venues...",
+      "행사명 (예: 원주 청년 플리마켓)": "Event title (e.g., Wonju Youth Flea Market)",
+      "장소 (예: 중앙동 문화의거리)": "Venue (e.g., Jungang-dong Culture Street)",
+      "예: 중앙동 미로시장 근처, 겨울 야간 조명 축제": "e.g., Near Miro Market, winter night light festival",
+      "AI Studio에서 복사한 키 붙여넣기 (AIza... 또는 AQ....)": "Paste your Gemini API key from AI Studio (AIza... or AQ....)",
+      "백업 코드를 붙여넣거나, '내보내기'로 생성하세요": "Paste backup code or click 'Export' to generate"
+    };
+
+    let Lang = "ko";
+    const dynamicEnCache = new Map();
+
+    function t(ko, en) {
+      return Lang === "en" ? en : ko;
+    }
+
+    function trStr(koText) {
+      if (Lang !== "en") return koText;
+      if (EN_TRANSLATIONS[koText] !== undefined) return EN_TRANSLATIONS[koText];
+      if (dynamicEnCache.has(koText)) return dynamicEnCache.get(koText);
+      return koText;
+    }
+
+    const AppState = {
+      theme: "dark",
+      events: [...INITIAL_EVENTS],
+      deletedEvents: [],
+      currentYear: parseInt(TODAY_STR.slice(0, 4), 10),
+      currentMonth: parseInt(TODAY_STR.slice(5, 7), 10),
+      selectedDateStr: TODAY_STR,
+      selectedCategory: "ALL",
+      selectedOrganizer: "ALL",
+      searchQuery: "",
+      rightPanelViewMode: "day",
+      activeModalEventId: null,
+      extraModalMonth: parseInt(TODAY_STR.slice(5, 7), 10),
+      entrySelectedCat: "ALL",
+      eventColorIndex: new Map(),
+      syncState: { type: "default", time: "", count: 0 }
+    };
+
+    INITIAL_EVENTS.forEach((ev, idx) => AppState.eventColorIndex.set(ev.id, idx % SPAN_BAR_COLORS.length));
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function toYmd(y, m, d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
+
+    function formatDisplayDate(ymd) {
+      const [y, m, d] = ymd.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (Lang === "en") {
+        return `${MONTHS_EN[m - 1]} ${d}, ${y} (${DAYS_EN[dt.getDay()]})`;
+      }
+      return `${y}년 ${m}월 ${d}일 (${DAYS_KO[dt.getDay()]})`;
+    }
+
+    function diffDays(fromYmd, toYmdStr) {
+      const [y1, m1, d1] = fromYmd.split("-").map(Number);
+      const [y2, m2, d2] = toYmdStr.split("-").map(Number);
+      const t1 = Date.UTC(y1, m1 - 1, d1);
+      const t2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((t2 - t1) / 86400000);
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shadow-lg border backdrop-blur-md pointer-events-auto transition animate-fade-up ${
+        type === "success" ? "bg-emerald-600/95 border-emerald-500" : "bg-slate-800/95 border-slate-700"
+      }`;
+      toast.innerText = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3200);
+    }
+
+    function formatRangeDisplay(sStr, eStr) {
+      if (sStr === eStr) return sStr;
+      return `${sStr} ~ ${eStr}`;
+    }
+
+    function isEventActiveOnDate(evt, dateStr) {
+      return evt.startDate <= dateStr && dateStr <= evt.endDate;
+    }
+
+    function getEventStatus(evt, targetDateStr = TODAY_STR) {
+      if (evt.endDate < targetDateStr) return "ended";
+      if (evt.startDate <= targetDateStr && targetDateStr <= evt.endDate) return "ongoing";
+      return "upcoming";
+    }
+
+    function getCategoryColorBadgeClass(cat) {
+      switch (cat) {
+        case "축제": return "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30";
+        case "공연": return "bg-brand-500/15 text-brand-700 dark:text-brand-400 border-brand-500/30";
+        case "전시": return "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30";
+        case "대학·청년": return "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30";
+        default: return "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30";
+      }
+    }
+
+    function getFilteredEvents() {
+      return AppState.events.filter((evt) => {
+        if (AppState.selectedCategory !== "ALL" && evt.category !== AppState.selectedCategory) return false;
+        if (AppState.selectedOrganizer !== "ALL" && evt.organizer !== AppState.selectedOrganizer) return false;
+        if (AppState.searchQuery.trim() !== "") {
+          const q = AppState.searchQuery.toLowerCase();
+          const matchTitle = evt.title.toLowerCase().includes(q);
+          const matchVenue = evt.venue.toLowerCase().includes(q);
+          const enT = String(trStr(evt.title)).toLowerCase();
+          const enV = String(trStr(evt.venue)).toLowerCase();
+          if (!matchTitle && !matchVenue && !enT.includes(q) && !enV.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    const Profile = { id: "guest" };
+    let sessionApiKey = "";
+    const LS_PROFILE = "wj_profile_id";
+    const hiddenKey = (id) => (id === "guest" ? "wj_hidden_event_ids" : `wj_hidden_${id}`);
+    const apiKeyStore = (id) => `wj_apikey_${id}`;
+
+    function getApiKey() { return sessionApiKey; }
+    function isValidGeminiKeyFormat(k) {
+      return /^[A-Za-z0-9._-]{20,300}$/.test(String(k ?? "").trim());
+    }
+
+    async function hashKey(key) {
+      try {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+      } catch (e) {
+        let h = 5381;
+        for (const c of key) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0;
+        return "f" + h.toString(16);
+      }
+    }
+
+    function readHiddenIds(id) {
+      try {
+        const raw = window.localStorage.getItem(hiddenKey(id));
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function writeHiddenIds(id, ids) {
+      try { window.localStorage.setItem(hiddenKey(id), JSON.stringify([...new Set(ids)])); }
+      catch (err) { console.warn("저장 실패:", err); }
+    }
+
+    function applyHiddenIds(ids) {
+      AppState.events.push(...AppState.deletedEvents);
+      AppState.deletedEvents = [];
+      (ids || []).forEach((id) => {
+        const i = AppState.events.findIndex((e) => e.id === id);
+        if (i !== -1) AppState.deletedEvents.push(AppState.events.splice(i, 1)[0]);
+      });
+    }
+
+    function saveDeletedState() {
+      writeHiddenIds(Profile.id, AppState.deletedEvents.map((e) => e.id));
+    }
+
+    function loadDeletedState() {
+      try {
+        const saved = window.localStorage.getItem(LS_PROFILE);
+        if (saved) {
+          Profile.id = saved;
+          const k = window.localStorage.getItem(apiKeyStore(saved));
+          if (k) sessionApiKey = k;
+        }
+      } catch (e) {}
+      applyHiddenIds(readHiddenIds(Profile.id) || []);
+      updateProfileBadge();
+    }
+
+    function updateProfileBadge() {
+      const label = document.getElementById("profile-btn-label");
+      const cur = document.getElementById("profile-current-label");
+      const text = Profile.id === "guest" ? (Lang === "en" ? "Guest" : "게스트") : `ID · ${Profile.id.slice(0, 6)}`;
+      if (label) label.innerText = Profile.id === "guest" ? trStr("내 설정") : text;
+      if (cur) cur.innerText = text + (sessionApiKey ? (Lang === "en" ? " (API Key Active)" : " (API 키 적용됨)") : (Lang === "en" ? " (No Key)" : " (키 없음)"));
+    }
+
+    function toggleProfileModal(open) {
+      const m = document.getElementById("profile-modal");
+      if (!m) return;
+      m.classList.toggle("hidden", !open);
+      m.classList.toggle("flex", open);
+      if (open) updateProfileBadge();
+    }
+
+    async function saveProfileFromInput() {
+      const key = document.getElementById("profile-api-input").value.trim();
+      if (!key) { showToast(t("API 키를 입력해주세요.", "Please enter your Gemini API key."), "info"); return; }
+      if (!isValidGeminiKeyFormat(key)) {
+        showToast(t(
+          "입력한 값이 Gemini API 키 형식이 아니에요. AI Studio에서 복사한 키(AIza... 또는 AQ....)를 넣어주세요.",
+          "Invalid Gemini API key format. Please paste a valid key from AI Studio (AIza... or AQ....)."
+        ), "info");
+        return;
+      }
+      const id = await hashKey(key);
+      const remember = document.getElementById("profile-remember-chk").checked;
+
+      if (readHiddenIds(id) === null) writeHiddenIds(id, AppState.deletedEvents.map((e) => e.id));
+
+      Profile.id = id;
+      sessionApiKey = key;
+      try {
+        window.localStorage.setItem(LS_PROFILE, id);
+        if (remember) window.localStorage.setItem(apiKeyStore(id), key);
+        else window.localStorage.removeItem(apiKeyStore(id));
+      } catch (e) {}
+
+      applyHiddenIds(readHiddenIds(id) || []);
+      document.getElementById("profile-api-input").value = "";
+      toggleProfileModal(false);
+      refreshAllViews();
+      showToast(t(
+        "Gemini API 키가 적용되었습니다! 이제 실시간 새로고침 및 AI 기능을 쓸 수 있어요.",
+        "Gemini API key applied! Live Sync and AI features are now ready."
+      ), "success");
+    }
+
+    function switchToGuest() {
+      sessionApiKey = "";
+      Profile.id = "guest";
+      try { window.localStorage.removeItem(LS_PROFILE); } catch (e) {}
+      applyHiddenIds(readHiddenIds("guest") || []);
+      refreshAllViews();
+      showToast(t("게스트 모드로 전환했습니다.", "Switched to Guest mode."), "info");
+    }
+
+    function exportHidden() {
+      const payload = { v: 1, ids: AppState.deletedEvents.map((e) => e.id) };
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      document.getElementById("profile-backup-text").value = code;
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).catch(() => {});
+      showToast(t("백업 코드를 생성했습니다.", "Backup code generated and copied."), "success");
+    }
+
+    function importHidden() {
+      const code = document.getElementById("profile-backup-text").value.trim();
+      if (!code) { showToast(t("백업 코드를 붙여넣어주세요.", "Please paste a backup code."), "info"); return; }
+      try {
+        const data = JSON.parse(decodeURIComponent(escape(atob(code))));
+        if (!data || !Array.isArray(data.ids)) throw new Error("bad");
+        const merged = [...new Set([...AppState.deletedEvents.map((e) => e.id), ...data.ids])];
+        writeHiddenIds(Profile.id, merged);
+        applyHiddenIds(merged);
+        refreshAllViews();
+        showToast(t(`숨김 ${data.ids.length}건을 합쳤습니다.`, `Merged ${data.ids.length} hidden events.`), "success");
+      } catch (e) {
+        showToast(t("올바른 백업 코드가 아닙니다.", "Invalid backup code."), "info");
+      }
+    }
+
+    function wipeProfileData() {
+      try {
+        window.localStorage.removeItem(hiddenKey(Profile.id));
+        window.localStorage.removeItem(apiKeyStore(Profile.id));
+      } catch (e) {}
+      applyHiddenIds([]);
+      if (Profile.id !== "guest") switchToGuest(); else refreshAllViews();
+      showToast(t("이 프로필의 저장 데이터를 삭제했습니다.", "Cleared saved data for this profile."), "info");
+    }
+
+    function deleteEvent(eventId) {
+      const idx = AppState.events.findIndex((e) => e.id === eventId);
+      if (idx !== -1) {
+        const removed = AppState.events.splice(idx, 1)[0];
+        AppState.deletedEvents.push(removed);
+        saveDeletedState();
+        refreshAllViews();
+        showToast(t(`'${removed.title}' 일정을 숨겼습니다.`, `Hidden '${trStr(removed.title)}'.`), "info");
+      }
+    }
+
+    function restoreDeletedEvents() {
+      if (AppState.deletedEvents.length === 0) return;
+      const count = AppState.deletedEvents.length;
+      AppState.events.push(...AppState.deletedEvents);
+      AppState.deletedEvents = [];
+      saveDeletedState();
+      refreshAllViews();
+      showToast(t(`숨긴 일정 ${count}건을 모두 복원했습니다.`, `Restored all ${count} hidden events.`), "success");
+    }
+
+    function renderRestoreButton() {
+      const btn = document.getElementById("btn-restore-deleted");
+      const label = document.getElementById("btn-restore-label");
+      if (!btn || !label) return;
+      if (AppState.deletedEvents.length > 0) {
+        btn.classList.remove("hidden");
+        label.innerText = Lang === "en"
+          ? `Restore Hidden (${AppState.deletedEvents.length})`
+          : `숨김 복원 (${AppState.deletedEvents.length})`;
+      } else {
+        btn.classList.add("hidden");
+      }
+    }
+
+    function renderAppHeaderStats() {
+      const y = AppState.currentYear;
+      const m = AppState.currentMonth;
+      const monthPrefix = `${y}-${pad2(m)}`;
+      const filtered = getFilteredEvents();
+
+      const monthEvents = filtered.filter(
+        (ev) => ev.startDate.startsWith(monthPrefix) || ev.endDate.startsWith(monthPrefix) || (ev.startDate < `${monthPrefix}-01` && ev.endDate > `${monthPrefix}-31`)
+      );
+      const ongoing = filtered.filter((ev) => getEventStatus(ev, TODAY_STR) === "ongoing");
+      const upcoming = filtered.filter((ev) => getEventStatus(ev, TODAY_STR) === "upcoming");
+
+      document.getElementById("stat-month-title").innerText = Lang === "en"
+        ? `${MONTHS_EN[m - 1]} ${y} Events`
+        : `${y}년 ${m}월 행사`;
+      document.getElementById("stat-month-count").innerText = String(monthEvents.length);
+      document.getElementById("stat-ongoing-count").innerText = String(ongoing.length);
+      document.getElementById("stat-upcoming-count").innerText = String(upcoming.length);
+
+      document.getElementById("btn-extra-label").innerText = Lang === "en"
+        ? `More ${MONTHS_EN[m - 1]} Events`
+        : `${m}월 추가 행사 보기`;
+      document.getElementById("live-refresh-btn-text").innerText = Lang === "en"
+        ? `Live Sync ${MONTHS_EN[m - 1]}`
+        : `${m}월 실시간 새로고침`;
+
+      document.querySelectorAll(".quick-month-btn").forEach((btn) => {
+        const jm = Number(btn.dataset.jumpMonth);
+        btn.innerText = Lang === "en" ? MONTHS_EN[jm - 1] : `${jm}월`;
+        btn.className = jm === m
+          ? "quick-month-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer"
+          : "quick-month-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer";
+      });
+    }
+
+    function buildMonthWeeks(year, month) {
+      const firstDay = new Date(year, month - 1, 1);
+      const lastDay = new Date(year, month, 0);
+      const startOffset = firstDay.getDay();
+      const totalDays = lastDay.getDate();
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) {
+        const dt = new Date(year, month - 1, 1 - (startOffset - i));
+        cells.push({ ymd: toYmd(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()), day: dt.getDate(), inMonth: false, dow: dt.getDay() });
+      }
+      for (let d = 1; d <= totalDays; d++) {
+        const dt = new Date(year, month - 1, d);
+        cells.push({ ymd: toYmd(year, month, d), day: d, inMonth: true, dow: dt.getDay() });
+      }
+      while (cells.length % 7 !== 0) {
+        const nextIdx = cells.length - (startOffset + totalDays) + 1;
+        const dt = new Date(year, month, nextIdx);
+        cells.push({ ymd: toYmd(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()), day: dt.getDate(), inMonth: false, dow: dt.getDay() });
+      }
+
+      const weeks = [];
+      for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+      return weeks;
+    }
+
+    function layoutWeekEvents(weekCells, filteredEvents) {
+      const weekStart = weekCells[0].ymd;
+      const weekEnd = weekCells[6].ymd;
+
+      const overlapping = filteredEvents.filter((ev) => ev.startDate <= weekEnd && ev.endDate >= weekStart);
+      const segments = overlapping.map((ev) => {
+        const segStart = ev.startDate < weekStart ? weekStart : ev.startDate;
+        const segEnd = ev.endDate > weekEnd ? weekEnd : ev.endDate;
+        const startCol = weekCells.findIndex((c) => c.ymd === segStart);
+        const endCol = weekCells.findIndex((c) => c.ymd === segEnd);
+        return {
+          event: ev,
+          startCol: startCol === -1 ? 0 : startCol,
+          endCol: endCol === -1 ? 6 : endCol,
+          isRealStart: ev.startDate === segStart,
+          isRealEnd: ev.endDate === segEnd
+        };
+      });
+
+      segments.sort((a, b) => a.startCol - b.startCol || b.endCol - a.endCol);
+
+      const tracks = [];
+      segments.forEach((seg) => {
+        let placed = false;
+        for (let t = 0; t < tracks.length; t++) {
+          const last = tracks[t][tracks[t].length - 1];
+          if (last.endCol < seg.startCol) {
+            tracks[t].push(seg);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) tracks.push([seg]);
+      });
+      return tracks;
+    }
+
+    function renderCalendar() {
+      const y = AppState.currentYear;
+      const m = AppState.currentMonth;
+      document.getElementById("calendar-month-heading").innerText = Lang === "en"
+        ? `${MONTHS_EN[m - 1]} ${y}`
+        : `${y}년 ${m}월`;
+
+      const filtered = getFilteredEvents();
+      const weeks = buildMonthWeeks(y, m);
+      const grid = document.getElementById("calendar-grid");
+      grid.innerHTML = "";
+
+      const MAX_VISIBLE_TRACKS = 8;
+
+      weeks.forEach((weekCells) => {
+        const tracks = layoutWeekEvents(weekCells, filtered);
+        const visibleTracks = tracks.slice(0, MAX_VISIBLE_TRACKS);
+        const hiddenTrackCount = Math.max(0, tracks.length - MAX_VISIBLE_TRACKS);
+        const minHeightPx = Math.max(96, 36 + visibleTracks.length * 23 + (hiddenTrackCount > 0 ? 18 : 0));
+
+        const weekRow = document.createElement("div");
+        weekRow.className = "relative";
+        weekRow.style.minHeight = `${minHeightPx}px`;
+
+        const dayCols = document.createElement("div");
+        dayCols.className = "grid grid-cols-7 divide-x divide-slate-100 dark:divide-slate-800";
+
+        weekCells.forEach((cell) => {
+          const isSelected = cell.ymd === AppState.selectedDateStr;
+          const isToday = cell.ymd === TODAY_STR;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.style.minHeight = `${minHeightPx}px`;
+          btn.className = `calendar-cell text-left p-1.5 sm:p-2 flex flex-col justify-between cursor-pointer ${
+            isSelected
+              ? "bg-brand-500/15 ring-2 ring-inset ring-brand-500"
+              : cell.inMonth
+              ? "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+              : "bg-slate-50/70 dark:bg-slate-950/60 opacity-45"
+          }`;
+
+          const numColor = cell.dow === 0
+            ? "text-rose-500"
+            : cell.dow === 6
+            ? "text-blue-500"
+            : "text-slate-700 dark:text-slate-200";
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-between w-full">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-extrabold ${
+                isToday
+                  ? "bg-emerald-500 text-white shadow-xs"
+                  : isSelected
+                  ? "bg-brand-600 text-white"
+                  : numColor
+              }">${cell.day}</span>
+              ${isToday ? `<span class="text-[9px] font-extrabold text-emerald-500 hidden sm:inline">TODAY</span>` : ""}
+            </div>
+          `;
+
+          btn.addEventListener("click", () => {
+            AppState.selectedDateStr = cell.ymd;
+            AppState.rightPanelViewMode = "day";
+            syncViewModeTabs();
+            renderCalendar();
+            renderRightEventList();
+          });
+
+          dayCols.appendChild(btn);
+        });
+
+        weekRow.appendChild(dayCols);
+
+        if (tracks.length > 0) {
+          const overlay = document.createElement("div");
+          overlay.className = "absolute inset-x-0 top-8 px-0.5 space-y-1 pointer-events-none";
+
+          visibleTracks.forEach((track) => {
+            const row = document.createElement("div");
+            row.className = "grid grid-cols-7 gap-0.5";
+
+            let cursor = 0;
+            track.forEach((seg) => {
+              if (seg.startCol > cursor) {
+                const spacer = document.createElement("div");
+                spacer.style.gridColumn = `span ${seg.startCol - cursor} / span ${seg.startCol - cursor}`;
+                row.appendChild(spacer);
+              }
+              const span = seg.endCol - seg.startCol + 1;
+              if (!AppState.eventColorIndex.has(seg.event.id)) {
+                AppState.eventColorIndex.set(seg.event.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+              }
+
+              const isEnded = getEventStatus(seg.event, TODAY_STR) === "ended";
+
+              const colorClass = isEnded
+                ? "bg-slate-200/80 text-slate-500 border-slate-300 dark:bg-slate-800/60 dark:text-slate-400 dark:border-slate-700 line-through opacity-55"
+                : SPAN_BAR_COLORS[AppState.eventColorIndex.get(seg.event.id)];
+
+              const bar = document.createElement("button");
+              bar.type = "button";
+              bar.style.gridColumn = `span ${span} / span ${span}`;
+              bar.className = `event-span-bar pointer-events-auto text-left px-2 py-0.5 text-[11px] font-bold truncate border shadow-2xs cursor-pointer ${colorClass} ${
+                seg.isRealStart ? "rounded-l-md" : "border-l-2 border-dashed border-slate-300/60"
+              } ${seg.isRealEnd ? "rounded-r-md" : ""}`;
+              bar.textContent = trStr(seg.event.title);
+              bar.title = `${trStr(seg.event.title)} (${seg.event.startDate} ~ ${seg.event.endDate})`;
+
+              bar.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openDetailModal(seg.event.id);
+              });
+
+              row.appendChild(bar);
+              cursor = seg.endCol + 1;
+            });
+
+            overlay.appendChild(row);
+          });
+
+          if (hiddenTrackCount > 0) {
+            const extraHint = document.createElement("div");
+            extraHint.className = "text-[10px] font-bold text-slate-400 px-1.5";
+            extraHint.innerText = Lang === "en" ? `+${hiddenTrackCount} more` : `+${hiddenTrackCount}건 더 있음`;
+            overlay.appendChild(extraHint);
+          }
+
+          weekRow.appendChild(overlay);
+        }
+
+        grid.appendChild(weekRow);
+      });
+    }
+
+    function createEventCardElement(evt) {
+      const card = document.createElement("div");
+      const status = getEventStatus(evt, TODAY_STR);
+      const isEnded = status === "ended";
+
+      const cardBgClass = isEnded
+        ? "bg-slate-200/50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/60 dark:border-slate-800/60 grayscale opacity-75"
+        : "bg-slate-50 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white shadow-xs hover:shadow-md";
+
+      let statusBadge = "";
+      if (status === "ongoing") {
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">${trStr("진행중")}</span>`;
+      } else if (status === "upcoming") {
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">${trStr("진행예정")}</span>`;
+      } else {
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400">${trStr("종료")}</span>`;
+      }
+
+      const catBadgeClass = isEnded
+        ? "bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400 border-slate-300 dark:border-slate-600"
+        : getCategoryColorBadgeClass(evt.category);
+
+      card.className = `${cardBgClass} p-3.5 rounded-2xl border transition flex flex-col gap-2 group`;
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex-1 min-w-0 cursor-pointer space-y-1" data-open-id="${escapeHtml(evt.id)}">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border shrink-0 ${catBadgeClass}">${escapeHtml(trStr(evt.category))}</span>
+              ${statusBadge}
+              <span class="text-[11px] text-slate-400">${escapeHtml(trStr(evt.organizer))}</span>
+            </div>
+            <h4 class="text-sm font-extrabold leading-snug ${isEnded ? "line-through text-slate-400 dark:text-slate-500" : "group-hover:text-brand-600 dark:group-hover:text-brand-400"} transition">
+              ${escapeHtml(trStr(evt.title))}
+            </h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${escapeHtml(formatRangeDisplay(evt.startDate, evt.endDate))} · 📍 ${escapeHtml(trStr(evt.venue))}</p>
+          </div>
+          <button type="button" title="${escapeHtml(trStr("숨기기"))}" class="btn-hide-evt px-2 py-1 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 transition cursor-pointer shrink-0">
+            ${trStr("숨기기")}
+          </button>
+        </div>
+      `;
+
+      card.querySelector("[data-open-id]").addEventListener("click", () => openDetailModal(evt.id));
+      card.querySelector(".btn-hide-evt").addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteEvent(evt.id);
+      });
+      return card;
+    }
+
+    function syncViewModeTabs() {
+      const dayTab = document.getElementById("tab-view-day");
+      const monthTab = document.getElementById("tab-view-month");
+      const activeCls = "py-1.5 px-3 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs transition cursor-pointer";
+      const inactiveCls = "py-1.5 px-3 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer";
+      dayTab.className = AppState.rightPanelViewMode === "day" ? activeCls : inactiveCls;
+      monthTab.className = AppState.rightPanelViewMode === "month" ? activeCls : inactiveCls;
+    }
+
+    function renderRightEventList() {
+      const heading = document.getElementById("selected-date-heading");
+      const countBadge = document.getElementById("result-badge-count");
+      const listContainer = document.getElementById("event-list-container");
+
+      const filtered = getFilteredEvents();
+      let items = [];
+
+      if (AppState.rightPanelViewMode === "day") {
+        heading.innerText = Lang === "en"
+          ? `${formatDisplayDate(AppState.selectedDateStr)} Events`
+          : `${formatDisplayDate(AppState.selectedDateStr)} 일정`;
+        items = filtered.filter((ev) => isEventActiveOnDate(ev, AppState.selectedDateStr));
+      } else {
+        const monthPrefix = `${AppState.currentYear}-${pad2(AppState.currentMonth)}`;
+        heading.innerText = Lang === "en"
+          ? `All Events in ${MONTHS_EN[AppState.currentMonth - 1]} ${AppState.currentYear}`
+          : `${AppState.currentYear}년 ${AppState.currentMonth}월 전체 일정`;
+        items = filtered
+          .filter((ev) => ev.startDate.startsWith(monthPrefix) || ev.endDate.startsWith(monthPrefix) || (ev.startDate < `${monthPrefix}-01` && ev.endDate > `${monthPrefix}-31`))
+          .sort((a, b) => a.startDate.localeCompare(b.startDate));
+      }
+
+      countBadge.innerText = Lang === "en" ? `${items.length} items` : `${items.length}건`;
+      listContainer.innerHTML = "";
+
+      if (items.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="text-2xl">🌿</div>
+            <p class="text-sm font-bold text-slate-600 dark:text-slate-300">${Lang === "en" ? "No events scheduled for this selection." : "등록된 행사 일정이 없습니다."}</p>
+            <p class="text-xs text-slate-400">${Lang === "en" ? "Click a colored bar on the calendar or try Live Sync." : "달력에서 색상 막대가 표시된 날짜를 클릭하거나 실시간 새로고침을 눌러보세요."}</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach((ev) => listContainer.appendChild(createEventCardElement(ev)));
+    }
+
+    function renderEntrySpotlight() {
+      const cat = AppState.entrySelectedCat;
+      const pool = AppState.events.filter((ev) => cat === "ALL" || ev.category === cat);
+      const todayEvents = pool.filter((ev) => isEventActiveOnDate(ev, TODAY_STR));
+
+      const tagEl = document.getElementById("entry-spotlight-tag");
+      const headEl = document.getElementById("entry-spotlight-heading");
+      const countEl = document.getElementById("entry-spotlight-count");
+      const listEl = document.getElementById("entry-spotlight-list");
+      const nextBarEl = document.getElementById("entry-next-upcoming-bar");
+
+      listEl.innerHTML = "";
+      let displayList = [];
+
+      if (todayEvents.length > 0) {
+        tagEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> ${trStr("금일 진행 중인 행사")}`;
+        headEl.innerText = trStr("오늘 바로 참여할 수 있는 원주 행사");
+        displayList = todayEvents;
+      } else {
+        const upcoming = pool
+          .filter((ev) => ev.startDate > TODAY_STR)
+          .sort((a, b) => a.startDate.localeCompare(b.startDate));
+        tagEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> ${trStr("가장 가까운 예정 행사")}`;
+        headEl.innerText = Lang === "en" ? "No events today — Nearest Upcoming Events" : "오늘은 진행 중인 행사가 없어 가장 가까운 일정을 안내합니다";
+        displayList = upcoming.slice(0, 3);
+      }
+
+      countEl.innerText = Lang === "en" ? `${displayList.length} events` : `${displayList.length}건`;
+
+      if (displayList.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">${t("표시할 예정 행사가 없습니다. 들어가기를 눌러 다른 달 일정을 확인해 보세요.", "No upcoming events in this category. Click Enter App to browse other months.")}</p>`;
+      } else {
+        displayList.forEach((ev) => {
+          const dDay = diffDays(TODAY_STR, ev.startDate);
+          const badge = dDay <= 0
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-400">TODAY</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300">D-${dDay}</span>`;
+
+          const item = document.createElement("div");
+          item.className = "p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-3";
+          item.innerHTML = `
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getCategoryColorBadgeClass(ev.category)}">${escapeHtml(trStr(ev.category))}</span>
+                ${badge}
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(trStr(ev.title))}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${escapeHtml(formatRangeDisplay(ev.startDate, ev.endDate))} · 📍 ${escapeHtml(trStr(ev.venue))}</p>
+            </div>
+            <button type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white shrink-0 cursor-pointer">
+              ${Lang === "en" ? "Details" : "상세보기"}
+            </button>
+          `;
+          item.querySelector("button").addEventListener("click", () => openDetailModal(ev.id));
+          listEl.appendChild(item);
+        });
+      }
+
+      const nextUpcoming = pool
+        .filter((ev) => ev.startDate > TODAY_STR)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+
+      if (nextUpcoming) {
+        const d = diffDays(TODAY_STR, nextUpcoming.startDate);
+        nextBarEl.innerHTML = `
+          <span>⏭️ <strong>${Lang === "en" ? "Next Upcoming:" : "다음 예정 행사:"}</strong> ${escapeHtml(trStr(nextUpcoming.title))} (${nextUpcoming.startDate}, D-${d})</span>
+          <button type="button" id="btn-jump-next-upcoming" class="text-brand-600 dark:text-brand-400 font-bold hover:underline cursor-pointer">
+            ${Lang === "en" ? "View on Calendar →" : "달력에서 보기 →"}
+          </button>
+        `;
+        const jumpBtn = document.getElementById("btn-jump-next-upcoming");
+        if (jumpBtn) {
+          jumpBtn.addEventListener("click", () => {
+            const [ny, nm] = nextUpcoming.startDate.split("-").map(Number);
+            AppState.currentYear = ny;
+            AppState.currentMonth = nm;
+            AppState.selectedDateStr = nextUpcoming.startDate;
+            switchScreen("app");
+            refreshAllViews();
+          });
+        }
+      } else {
+        nextBarEl.innerHTML = `<span>${t("✨ 원행에서 월별 원주 행사 일정을 자유롭게 탐색해 보세요.", "✨ Explore monthly Wonju festival and event schedules freely on Wonhaeng.")}</span>`;
+      }
+    }
+
+    function openDetailModal(eventId) {
+      const evt = AppState.events.find((e) => e.id === eventId) || AppState.deletedEvents.find((e) => e.id === eventId);
+      if (!evt) return;
+      AppState.activeModalEventId = evt.id;
+
+      const status = getEventStatus(evt, TODAY_STR);
+      const statusText = status === "ongoing" ? trStr("진행중") : status === "upcoming" ? trStr("진행예정") : trStr("종료");
+
+      document.getElementById("modal-badges").innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${getCategoryColorBadgeClass(evt.category)}">${escapeHtml(trStr(evt.category))}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(statusText)}</span>
+      `;
+      document.getElementById("modal-title").innerText = trStr(evt.title);
+      document.getElementById("modal-date").innerText = formatRangeDisplay(evt.startDate, evt.endDate);
+      document.getElementById("modal-venue").innerText = trStr(evt.venue);
+      document.getElementById("modal-organizer").innerText = trStr(evt.organizer);
+      document.getElementById("modal-fee").innerText = `${trStr(evt.fee)} (${trStr(evt.audience)})`;
+      document.getElementById("modal-desc").innerText = trStr(evt.summary);
+
+      const tag = encodeURIComponent(evt.instaTag || "원주축제");
+      const naverQ = encodeURIComponent(evt.naverQuery || `원주 ${evt.title} 후기`);
+      const mapQ = encodeURIComponent(`강원특별자치도 원주시 ${evt.venue}`);
+
+      document.getElementById("modal-link-insta").href = `https://www.instagram.com/explore/tags/${tag}/`;
+      document.getElementById("modal-link-naver-review").href = `https://search.naver.com/search.naver?where=blog&query=${naverQ}`;
+      document.getElementById("modal-link-google-map").href = `https://www.google.com/maps/search/?api=1&query=${mapQ}`;
+      document.getElementById("modal-link-official").href = evt.officialUrl || "https://www.wonju.go.kr/www/selectCtyhllCldrList.do?key=213&";
+
+      document.getElementById("modal-ai-summary-box").innerText = evt.aiTip
+        ? trStr(evt.aiTip)
+        : (Lang === "en" ? "Click 'Generate AI Summary' for highlights and visit tips." : "우측 'Gemini AI 요약 생성' 버튼을 누르면 핵심 포인트와 방문 꿀팁을 정리해 드립니다.");
+      document.getElementById("modal-ai-sources").innerHTML = "";
+
+      const modal = document.getElementById("event-detail-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("event-detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderExtraEventsModal() {
+      const m = AppState.extraModalMonth;
+      document.getElementById("extra-modal-title").innerText = Lang === "en"
+        ? `Extra Events in ${MONTHS_EN[m - 1]} ${AppState.currentYear}`
+        : `${AppState.currentYear}년 ${m}월 추가 행사 보기`;
+
+      const listEl = document.getElementById("extra-events-list");
+      const items = EXTRA_POOL_BY_MONTH[m] || [];
+      listEl.innerHTML = "";
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-500 dark:text-slate-400 text-center">${t("해당 월에 미리 수집된 추가 행사가 없습니다. 아래 폼에서 새 일정을 직접 등록해 보세요!", "No pre-collected extra events for this month. Add a custom event using the form below!")}</div>`;
+        return;
+      }
+
+      items.forEach((item) => {
+        const exists = AppState.events.some((e) => e.id === item.id);
+        const row = document.createElement("div");
+        row.className = "p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3";
+        row.innerHTML = `
+          <div class="space-y-1">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getCategoryColorBadgeClass(item.category)}">${escapeHtml(trStr(item.category))}</span>
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(trStr(item.title))}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${item.startDate} ~ ${item.endDate} · 📍 ${escapeHtml(trStr(item.venue))}</p>
+          </div>
+          <button type="button" ${exists ? "disabled" : ""} class="px-3 py-2 rounded-xl text-xs font-bold ${
+            exists ? "bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed" : "bg-brand-600 hover:bg-brand-500 text-white cursor-pointer"
+          }">
+            ${exists ? t("등록됨", "Added") : t("+ 달력 추가", "+ Add")}
+          </button>
+        `;
+        if (!exists) {
+          row.querySelector("button").addEventListener("click", () => {
+            AppState.events.push({ ...item });
+            AppState.eventColorIndex.set(item.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+            refreshAllViews();
+            renderExtraEventsModal();
+            showToast(t(`'${item.title}' 일정을 달력에 추가했습니다!`, `Added '${trStr(item.title)}' to calendar!`), "success");
+          });
+        }
+        listEl.appendChild(row);
+      });
+    }
+
+    function switchScreen(target) {
+      const entry = document.getElementById("entry-screen");
+      const app = document.getElementById("app-screen");
+      if (target === "app") {
+        entry.classList.add("hidden");
+        app.classList.remove("hidden");
+        app.classList.add("flex");
+      } else {
+        app.classList.add("hidden");
+        app.classList.remove("flex");
+        entry.classList.remove("hidden");
+        renderEntrySpotlight();
+      }
+    }
+
+    function renderSyncStatus() {
+      const syncStatusEl = document.getElementById("stat-sync-status");
+      if (!syncStatusEl) return;
+      const st = AppState.syncState || { type: "default", time: "", count: 0 };
+      if (st.type === "syncing") {
+        syncStatusEl.innerText = t("실시간 동기화 중...", "Syncing...");
+      } else if (st.type === "synced") {
+        syncStatusEl.innerText = t(`동기화 완료 (${st.time}, +${st.count}건)`, `Synced (${st.time}, +${st.count})`);
+      } else if (st.type === "failed") {
+        syncStatusEl.innerText = t("동기화 실패 — API 키 확인", "Sync failed — Check API key");
+      } else if (st.type === "network") {
+        syncStatusEl.innerText = t("동기화 실패 — 네트워크 확인", "Sync failed — Network error");
+      } else {
+        syncStatusEl.innerText = t("기본 실데이터 로드됨", "Default local data loaded");
+      }
+    }
+
+    async function runLiveMonthSync() {
+      const iconEl = document.getElementById("live-refresh-icon");
+      AppState.syncState = { type: "syncing", time: "", count: 0 };
+      renderSyncStatus();
+      iconEl.classList.add("animate-spin");
+
+      try {
+        const res = await fetch("/api/curate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            year: AppState.currentYear,
+            month: `${AppState.currentMonth}월`,
+            category: AppState.selectedCategory === "ALL" ? "전체" : AppState.selectedCategory,
+            companion: "원주시민·대학생·관광객",
+            note: `${AppState.currentYear}년 ${AppState.currentMonth}월 원주시 실제 축제·문화공연·전시·대학 행사 일정`,
+            userKey: getApiKey(),
+            lang: Lang
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          AppState.syncState = { type: "failed", time: "", count: 0 };
+          renderSyncStatus();
+          showToast(data.error || t("동기화에 실패했습니다.", "Sync failed."), "info");
+          if (data.code === "NO_KEY") toggleProfileModal(true);
+          return;
+        }
+
+        const hiddenIds = new Set(AppState.deletedEvents.map((e) => e.id));
+        let addedCount = 0;
+
+        (data.recommendations || []).forEach((rec) => {
+          if (hiddenIds.has(rec.id)) return;
+          const dup = AppState.events.some(
+            (e) => e.title.replace(/\s+/g, "") === rec.title.replace(/\s+/g, "") && e.startDate === rec.startDate
+          );
+          if (!dup) {
+            AppState.events.push(rec);
+            AppState.eventColorIndex.set(rec.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+            addedCount++;
+          }
+        });
+
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        AppState.syncState = { type: "synced", time: nowTime, count: addedCount };
+        if (Lang === "en" && addedCount > 0) {
+          await translateDynamicEventsIfNeeded(AppState.events);
+        }
+        refreshAllViews();
+        showToast(
+          addedCount > 0
+            ? t(`${AppState.currentMonth}월 실시간 행사 ${addedCount}건을 달력에 반영했습니다!`, `Added ${addedCount} live events for ${MONTHS_EN[AppState.currentMonth - 1]}!`)
+            : t(`${AppState.currentMonth}월 일정이 이미 최신 상태입니다.`, `${MONTHS_EN[AppState.currentMonth - 1]} schedule is already up to date.`),
+          "success"
+        );
+      } catch (err) {
+        AppState.syncState = { type: "network", time: "", count: 0 };
+        renderSyncStatus();
+        showToast(t("서버 연결 중 오류가 발생했습니다.", "Network error while connecting to server."), "info");
+      } finally {
+        iconEl.classList.remove("animate-spin");
+      }
+    }
+
+    async function runSingleEventAiTip() {
+      const evt = AppState.events.find((e) => e.id === AppState.activeModalEventId) ||
+                  AppState.deletedEvents.find((e) => e.id === AppState.activeModalEventId);
+      if (!evt) return;
+
+      const box = document.getElementById("modal-ai-summary-box");
+      box.innerText = t("Gemini AI가 행사 핵심 정보와 방문 꿀팁을 정리하고 있습니다...", "Generating AI highlights and visit tips...");
+
+      try {
+        const res = await fetch("/api/curate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            eventTitle: trStr(evt.title),
+            venue: trStr(evt.venue),
+            startDate: evt.startDate,
+            endDate: evt.endDate,
+            userKey: getApiKey(),
+            lang: Lang
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          box.innerText = `⚠️ ${data.error || t("요약 생성 실패", "Failed to generate summary")}`;
+          if (data.code === "NO_KEY") toggleProfileModal(true);
+          return;
+        }
+        const rec = (data.recommendations || [])[0];
+        const formatted = rec
+          ? t(`📌 요약: ${rec.summary}\n💡 방문 꿀팁: ${rec.aiTip}`, `📌 Summary: ${rec.summary}\n💡 Visit Tip: ${rec.aiTip}`)
+          : (data.courseSummary || t("요약 결과를 불러왔습니다.", "Summary loaded."));
+        evt.aiTip = formatted;
+        box.innerText = formatted;
+      } catch (e) {
+        box.innerText = t("⚠️ AI 요약 요청 중 오류가 발생했습니다.", "⚠️ Error requesting AI summary.");
+      }
+    }
+
+    async function runAiCurator() {
+      const resultEl = document.getElementById("ai-curator-result");
+      const persona = document.getElementById("ai-persona-select").value;
+      const period = document.getElementById("ai-period-select").value;
+      const note = document.getElementById("ai-extra-note").value;
+
+      resultEl.classList.remove("hidden");
+      resultEl.innerHTML = `<p class="font-semibold text-brand-400">${t("Gemini AI가 맞춤 원주 행사 코스를 추천하고 있습니다...", "Gemini AI is curating personalized Wonju events...")}</p>`;
+
+      try {
+        const res = await fetch("/api/curate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            year: AppState.currentYear,
+            month: `${AppState.currentMonth}월`,
+            category: AppState.selectedCategory === "ALL" ? "전체" : AppState.selectedCategory,
+            companion: persona,
+            note: `${period} / ${note || (Lang === "en" ? "None" : "없음")}`,
+            userKey: getApiKey(),
+            lang: Lang
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          resultEl.innerHTML = `<p class="text-rose-400 font-bold">⚠️ ${escapeHtml(data.error || t("추천 생성 실패", "Failed to generate recommendations"))}</p>`;
+          if (data.code === "NO_KEY") toggleProfileModal(true);
+          return;
+        }
+
+        const recs = data.recommendations || [];
+        let html = `<div class="space-y-2">
+          <h4 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(data.title || t("맞춤 추천 결과", "Recommended Itinerary"))}</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(data.courseSummary || "")}</p>
+        </div>`;
+
+        recs.forEach((r, idx) => {
+          html += `
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-sm text-brand-600 dark:text-brand-400">${idx + 1}. ${escapeHtml(r.title)}</span>
+                <button type="button" data-add-ai-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600 text-white cursor-pointer">${t("+ 달력 담기", "+ Add")}</button>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${escapeHtml(r.startDate)} ~ ${escapeHtml(r.endDate)} · 📍 ${escapeHtml(r.venue)}</p>
+              <p class="text-xs text-slate-700 dark:text-slate-200">${escapeHtml(r.summary)}</p>
+              <p class="text-[11px] text-amber-600 dark:text-amber-300">💡 ${escapeHtml(r.aiTip)}</p>
+            </div>
+          `;
+        });
+
+        resultEl.innerHTML = html;
+        resultEl.querySelectorAll("[data-add-ai-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = recs[Number(btn.dataset.addAiIdx)];
+            if (!item) return;
+            const exists = AppState.events.some((e) => e.title === item.title && e.startDate === item.startDate);
+            if (!exists) {
+              AppState.events.push(item);
+              AppState.eventColorIndex.set(item.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+              const [ry, rm] = item.startDate.split("-").map(Number);
+              AppState.currentYear = ry;
+              AppState.currentMonth = rm;
+              AppState.selectedDateStr = item.startDate;
+              refreshAllViews();
+              showToast(t(`'${item.title}' 일정을 달력에 담았습니다!`, `Added '${item.title}' to calendar!`), "success");
+            } else {
+              showToast(t("이미 달력에 등록된 일정입니다.", "This event is already on your calendar."), "info");
+            }
+          });
+        });
+      } catch (err) {
+        resultEl.innerHTML = `<p class="text-rose-400 font-bold">${t("⚠️ 네트워크 오류가 발생했습니다.", "⚠️ Network error occurred.")}</p>`;
+      }
+    }
+
+    function applyStaticI18n() {
+      document.documentElement.lang = Lang;
+      document.title = t("원행 — 원주시 축제·행사 통합 캘린더", "Wonhaeng — Wonju Festival & Event Calendar");
+
+      const heroH1 = document.querySelector("#entry-screen h1");
+      if (heroH1) {
+        heroH1.innerHTML = Lang === "en"
+          ? "All Wonju Festivals &amp; Events,<br/>At a Glance, Ready to Go"
+          : "원주의 모든 축제·행사,<br/>한눈에 보고 바로 떠나세요";
+      }
+
+      const skipIds = new Set([
+        "calendar-grid", "event-list-container", "entry-spotlight-list",
+        "entry-next-upcoming-bar", "modal-badges", "modal-title", "modal-date",
+        "modal-venue", "modal-organizer", "modal-fee", "modal-desc",
+        "modal-ai-summary-box", "modal-ai-sources", "extra-events-list",
+        "ai-curator-result", "toast-container", "selected-date-heading",
+        "calendar-month-heading", "stat-month-title", "btn-extra-label",
+        "live-refresh-btn-text", "today-label", "entry-today-badge",
+        "profile-btn-label", "profile-current-label"
+      ]);
+
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          if (parent.tagName === "OPTION" || parent.closest("[data-no-i18n], script, style, select")) return NodeFilter.FILTER_REJECT;
+          let cur = parent;
+          while (cur) {
+            if (cur.id && skipIds.has(cur.id)) return NodeFilter.FILTER_REJECT;
+            cur = cur.parentElement;
+          }
+          return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) textNodes.push(n);
+
+      textNodes.forEach((tn) => {
+        const parent = tn.parentElement;
+        if (!parent) return;
+        const raw = tn.nodeValue;
+        const trimmed = raw.trim();
+        if (tn._koOriginal === undefined) {
+          if (EN_TRANSLATIONS[trimmed] !== undefined) {
+            tn._koOriginal = trimmed;
+          } else {
+            return;
+          }
+        }
+        const koKey = tn._koOriginal;
+        const targetText = Lang === "en" ? EN_TRANSLATIONS[koKey] : koKey;
+        const leading = raw.match(/^\s*/)[0];
+        const trailing = raw.match(/\s*$/)[0];
+        tn.nodeValue = leading + targetText + trailing;
+      });
+
+      document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach((el) => {
+        if (el.dataset.koPlaceholder === undefined) {
+          el.dataset.koPlaceholder = el.getAttribute("placeholder") || "";
+        }
+        const koPh = el.dataset.koPlaceholder;
+        if (Lang === "en" && EN_PLACEHOLDERS[koPh]) {
+          el.setAttribute("placeholder", EN_PLACEHOLDERS[koPh]);
+        } else {
+          el.setAttribute("placeholder", koPh);
+        }
+      });
+
+      document.querySelectorAll("select option").forEach((opt) => {
+        if (opt.dataset.koOpt === undefined) {
+          opt.dataset.koOpt = opt.textContent.trim();
+        }
+        const koOpt = opt.dataset.koOpt;
+        opt.textContent = Lang === "en" && EN_TRANSLATIONS[koOpt] ? EN_TRANSLATIONS[koOpt] : koOpt;
+      });
+    }
+
+    async function translateDynamicEventsIfNeeded(eventsList = AppState.events) {
+      if (Lang !== "en") return;
+      const allExtra = Object.values(EXTRA_POOL_BY_MONTH).flat();
+      const combined = [...eventsList, ...allExtra, ...AppState.deletedEvents];
+      const missing = [];
+      combined.forEach((ev) => {
+        [ev.title, ev.venue, ev.summary, ev.organizer, ev.fee, ev.audience, ev.aiTip].forEach((txt) => {
+          if (txt && EN_TRANSLATIONS[txt] === undefined && !dynamicEnCache.has(txt)) {
+            missing.push(txt);
+          }
+        });
+      });
+      const uniqueMissing = [...new Set(missing)];
+      if (uniqueMissing.length === 0) return;
+
+      for (let i = 0; i < uniqueMissing.length; i += 35) {
+        const chunk = uniqueMissing.slice(i, i + 35);
+        try {
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ texts: chunk, userKey: getApiKey() })
+          });
+          const data = await res.json();
+          if (data.success && Array.isArray(data.translations)) {
+            chunk.forEach((src, idx) => {
+              if (data.translations[idx]) dynamicEnCache.set(src, data.translations[idx]);
+            });
+          } else {
+            break;
+          }
+        } catch (e) {
+          break;
+        }
+      }
+    }
+
+    async function toggleLanguage() {
+      Lang = Lang === "ko" ? "en" : "ko";
+      document.querySelectorAll(".lang-toggle-label").forEach((el) => {
+        el.innerText = Lang === "ko" ? "EN" : "한국어";
+      });
+
+      applyStaticI18n();
+
+      document.getElementById("today-label").innerText = Lang === "en"
+        ? `Today: ${formatDisplayDate(TODAY_STR)}`
+        : `오늘: ${formatDisplayDate(TODAY_STR)}`;
+      document.getElementById("entry-today-badge").innerText = Lang === "en"
+        ? `Date: ${formatDisplayDate(TODAY_STR)}`
+        : `기준일: ${formatDisplayDate(TODAY_STR)}`;
+
+      refreshAllViews();
+      if (document.getElementById("extra-events-modal").classList.contains("flex")) {
+        renderExtraEventsModal();
+      }
+      if (document.getElementById("event-detail-modal").classList.contains("flex") && AppState.activeModalEventId) {
+        openDetailModal(AppState.activeModalEventId);
+      }
+
+      if (Lang === "en") {
+        await translateDynamicEventsIfNeeded(AppState.events);
+        refreshAllViews();
+        if (document.getElementById("extra-events-modal").classList.contains("flex")) {
+          renderExtraEventsModal();
+        }
+        if (document.getElementById("event-detail-modal").classList.contains("flex") && AppState.activeModalEventId) {
+          openDetailModal(AppState.activeModalEventId);
+        }
+      }
+    }
+
+    function changeYearMonth(newYear, newMonth) {
+      AppState.currentYear = newYear;
+      AppState.currentMonth = newMonth;
+      const prefix = `${newYear}-${pad2(newMonth)}`;
+      if (TODAY_STR.startsWith(prefix)) {
+        AppState.selectedDateStr = TODAY_STR;
+      } else {
+        AppState.selectedDateStr = `${prefix}-01`;
+      }
+      refreshAllViews();
+      if (document.getElementById("auto-live-refresh-chk").checked) {
+        runLiveMonthSync();
+      }
+    }
+
+    function refreshAllViews() {
+      updateProfileBadge();
+      renderSyncStatus();
+      renderRestoreButton();
+      renderAppHeaderStats();
+      syncViewModeTabs();
+      renderCalendar();
+      renderRightEventList();
+      renderEntrySpotlight();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("today-label").innerText = `오늘: ${formatDisplayDate(TODAY_STR)}`;
+      document.getElementById("entry-today-badge").innerText = `기준일: ${formatDisplayDate(TODAY_STR)}`;
+
+      loadDeletedState();
+      refreshAllViews();
+
+      document.getElementById("btn-enter-app").addEventListener("click", () => switchScreen("app"));
+      document.getElementById("btn-back-entry").addEventListener("click", () => switchScreen("entry"));
+
+      document.querySelectorAll(".entry-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AppState.entrySelectedCat = btn.dataset.entryCat;
+          document.querySelectorAll(".entry-cat-btn").forEach((b) => {
+            b.className = b === btn
+              ? "entry-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white cursor-pointer"
+              : "entry-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer";
+          });
+          renderEntrySpotlight();
+        });
+      });
+
+      document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const isDark = document.documentElement.classList.toggle("dark");
+          AppState.theme = isDark ? "dark" : "light";
+          document.querySelectorAll(".theme-toggle-icon").forEach((ic) => (ic.innerText = isDark ? "☀️" : "🌙"));
+          document.querySelectorAll(".theme-toggle-label").forEach((lb) => (lb.innerText = isDark ? trStr("라이트") : trStr("다크")));
+        });
+      });
+
+      document.querySelectorAll(".lang-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", toggleLanguage);
+      });
+
+      document.getElementById("btn-today-jump").addEventListener("click", () => {
+        changeYearMonth(parseInt(TODAY_STR.slice(0, 4), 10), parseInt(TODAY_STR.slice(5, 7), 10));
+      });
+
+      document.getElementById("btn-prev-year").addEventListener("click", () => changeYearMonth(AppState.currentYear - 1, AppState.currentMonth));
+      document.getElementById("btn-next-year").addEventListener("click", () => changeYearMonth(AppState.currentYear + 1, AppState.currentMonth));
+      document.getElementById("btn-prev-month").addEventListener("click", () => {
+        let y = AppState.currentYear, m = AppState.currentMonth - 1;
+        if (m < 1) { y -= 1; m = 12; }
+        changeYearMonth(y, m);
+      });
+      document.getElementById("btn-next-month").addEventListener("click", () => {
+        let y = AppState.currentYear, m = AppState.currentMonth + 1;
+        if (m > 12) { y += 1; m = 1; }
+        changeYearMonth(y, m);
+      });
+
+      document.querySelectorAll(".quick-month-btn").forEach((btn) => {
+        btn.addEventListener("click", () => changeYearMonth(AppState.currentYear, Number(btn.dataset.jumpMonth)));
+      });
+
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AppState.selectedCategory = btn.dataset.category;
+          document.querySelectorAll(".cat-btn").forEach((b) => {
+            b.className = b === btn
+              ? "cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition cursor-pointer"
+              : "cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer";
+          });
+          refreshAllViews();
+        });
+      });
+
+      document.getElementById("organizer-filter").addEventListener("change", (e) => {
+        AppState.selectedOrganizer = e.target.value;
+        refreshAllViews();
+      });
+
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        AppState.searchQuery = e.target.value;
+        refreshAllViews();
+      });
+
+      document.getElementById("tab-view-day").addEventListener("click", () => {
+        AppState.rightPanelViewMode = "day";
+        syncViewModeTabs();
+        renderRightEventList();
+      });
+
+      document.getElementById("tab-view-month").addEventListener("click", () => {
+        AppState.rightPanelViewMode = "month";
+        syncViewModeTabs();
+        renderRightEventList();
+      });
+
+      document.getElementById("btn-live-refresh").addEventListener("click", runLiveMonthSync);
+      document.getElementById("btn-restore-deleted").addEventListener("click", restoreDeletedEvents);
+
+      document.getElementById("btn-close-detail-modal").addEventListener("click", closeDetailModal);
+      document.getElementById("btn-generate-event-tip").addEventListener("click", runSingleEventAiTip);
+      document.getElementById("btn-modal-delete-event").addEventListener("click", () => {
+        if (AppState.activeModalEventId) {
+          deleteEvent(AppState.activeModalEventId);
+          closeDetailModal();
+        }
+      });
+      document.getElementById("btn-copy-event").addEventListener("click", () => {
+        const evt = AppState.events.find((e) => e.id === AppState.activeModalEventId);
+        if (!evt) return;
+        const txt = Lang === "en"
+          ? `[Wonhaeng] ${trStr(evt.title)}\nDates: ${evt.startDate} ~ ${evt.endDate}\nVenue: ${trStr(evt.venue)}\nAdmission: ${trStr(evt.fee)}`
+          : `[원행] ${evt.title}\n기간: ${evt.startDate} ~ ${evt.endDate}\n장소: ${evt.venue}\n요금: ${evt.fee}`;
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).catch(() => {});
+        showToast(t("일정 정보를 클립보드에 복사했습니다.", "Event details copied to clipboard."), "success");
+      });
+
+      document.getElementById("btn-open-extra-modal").addEventListener("click", () => {
+        AppState.extraModalMonth = AppState.currentMonth;
+        renderExtraEventsModal();
+        const m = document.getElementById("extra-events-modal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      });
+      document.getElementById("btn-close-extra-modal").addEventListener("click", () => {
+        const m = document.getElementById("extra-events-modal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+      document.getElementById("btn-extra-prev-month").addEventListener("click", () => {
+        AppState.extraModalMonth = AppState.extraModalMonth === 1 ? 12 : AppState.extraModalMonth - 1;
+        renderExtraEventsModal();
+      });
+      document.getElementById("btn-extra-next-month").addEventListener("click", () => {
+        AppState.extraModalMonth = AppState.extraModalMonth === 12 ? 1 : AppState.extraModalMonth + 1;
+        renderExtraEventsModal();
+      });
+      document.getElementById("custom-event-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("custom-title").value.trim();
+        const venue = document.getElementById("custom-venue").value.trim();
+        const startDate = document.getElementById("custom-start").value;
+        const endDate = document.getElementById("custom-end").value;
+        const category = document.getElementById("custom-category").value;
+        if (!title || !venue || !startDate || !endDate) return;
+
+        const id = `custom-${Date.now()}`;
+        AppState.events.push({
+          id,
+          title,
+          category,
+          organizer: "대학교·지역",
+          startDate,
+          endDate: endDate < startDate ? startDate : endDate,
+          venue,
+          fee: t("공식 공고 참고", "See Official Notice"),
+          audience: t("전 연령 · 시민 · 청년", "All Ages · Citizens · Youth"),
+          summary: t(`${venue}에서 열리는 사용자 등록 행사입니다.`, `User-submitted event held at ${venue}.`),
+          officialUrl: "https://www.wonju.go.kr/www/selectCtyhllCldrList.do?key=213&",
+          instaTag: title.replace(/[^가-힣a-zA-Z0-9]/g, ""),
+          naverQuery: `원주 ${title} 후기`
+        });
+        AppState.eventColorIndex.set(id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+        const [cy, cm] = startDate.split("-").map(Number);
+        changeYearMonth(cy, cm);
+        AppState.selectedDateStr = startDate;
+        refreshAllViews();
+        e.target.reset();
+        const m = document.getElementById("extra-events-modal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+        showToast(t(`'${title}' 일정을 달력에 등록했습니다!`, `Added '${title}' to calendar!`), "success");
+      });
+
+      document.getElementById("btn-open-ai-modal").addEventListener("click", () => {
+        const m = document.getElementById("ai-curator-modal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      });
+      document.getElementById("btn-close-ai-modal").addEventListener("click", () => {
+        const m = document.getElementById("ai-curator-modal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+      document.getElementById("btn-run-ai-curator").addEventListener("click", runAiCurator);
+
+      document.getElementById("btn-open-profile-modal").addEventListener("click", () => toggleProfileModal(true));
+      document.getElementById("btn-close-profile-modal").addEventListener("click", () => toggleProfileModal(false));
+      document.getElementById("btn-profile-save").addEventListener("click", saveProfileFromInput);
+      document.getElementById("btn-profile-guest").addEventListener("click", switchToGuest);
+      document.getElementById("btn-profile-export").addEventListener("click", exportHidden);
+      document.getElementById("btn-profile-import").addEventListener("click", importHidden);
+      document.getElementById("btn-profile-wipe").addEventListener("click", wipeProfileData);
+    });
+  </script>
+</body>
+</html>
