@@ -1,7 +1,6 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.8-flash'];
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
   .split(',').map((s) => s.trim()).filter(Boolean);
 const ENABLE_SEARCH = process.env.ENABLE_SEARCH === 'true';
@@ -18,7 +17,12 @@ function pickApiKey(userKey) {
   return /^[A-Za-z0-9._-]{20,300}$/.test(k) ? k : '';
 }
 
-function noKeyMessage(userKey) {
+function noKeyMessage(userKey, isEn = false) {
+  if (isEn) {
+    return String(userKey ?? '').trim()
+      ? 'Invalid Gemini API key format. Please paste a valid key from AI Studio (AIza... or AQ....).'
+      : 'No server GEMINI_API_KEY is configured, and no personal key is set in My Settings (🔑).';
+  }
   return String(userKey ?? '').trim()
     ? '입력한 값이 Gemini API 키 형식이 아니에요. AI Studio에서 받은 키(AIza... 또는 AQ....)를 그대로 넣어주세요.'
     : '서버에 GEMINI_API_KEY가 없고, 내 설정(🔑)에도 Gemini 키가 입력되지 않았어요.';
@@ -110,57 +114,32 @@ const systemInstruction = `
 5. 반드시 요청된 JSON Schema에 맞춰 반환합니다.
 `;
 
-function isTransientError(err) {
-  const msg = String(err?.message || '');
-  const status = String(err?.status || err?.code || '');
-  return /\b(429|500|502|503|504)\b|UNAVAILABLE|OVERLOADED|RESOURCE_EXHAUSTED|HIGH DEMAND|INTERNAL/i.test(
-    `${status} ${msg}`
-  );
-}
+const EN_INSTRUCTION = `
 
-function isModelUnavailableError(err) {
-  return /404|NOT_FOUND|not found|not supported/i.test(String(err?.message || ''));
-}
+[LANGUAGE OVERRIDE] The client UI is in English.
+Write ALL free-text fields (title, courseSummary, and each recommendation's title, organizer, venue, fee, audience, summary, aiTip) in natural English, even though the instructions above are in Korean.
+Keep category strictly one of '축제', '공연', '전시', '대학·청년'. Dates stay YYYY-MM-DD.
+`;
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const FALLBACK_MODELS = ['gemini-3.8-flash'];
 
-async function generate(ai, contents, withSearch) {
+async function generate(ai, contents, withSearch, isEn = false) {
   const config = {
-    systemInstruction,
+    systemInstruction: isEn ? systemInstruction + EN_INSTRUCTION : systemInstruction,
     responseMimeType: 'application/json',
     responseSchema,
     temperature: 0.3,
   };
   if (withSearch) config.tools = [{ googleSearch: {} }];
 
-  const candidates = [MODEL, ...FALLBACK_MODELS.filter((m) => m !== MODEL)];
   let lastErr;
-
-  for (const model of candidates) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await ai.models.generateContent({ model, contents, config });
-        if (typeof res?.text === 'string' && res.text.trim()) {
-          return res;
-        }
-        throw new Error('EMPTY_MODEL_RESPONSE');
-      } catch (err) {
-        lastErr = err;
-        if (isModelUnavailableError(err)) {
-          console.warn(`Model ${model} unavailable, switching model.`);
-          break;
-        }
-        if (isTransientError(err) && attempt === 0) {
-          console.warn(`Transient error on ${model}, retrying after delay:`, err?.message);
-          await sleep(500);
-          continue;
-        }
-        if (isTransientError(err) || err?.message === 'EMPTY_MODEL_RESPONSE') {
-          console.warn(`Retrying with next candidate model after ${model}:`, err?.message);
-          break;
-        }
-        throw err;
-      }
+  for (const model of [MODEL, ...FALLBACK_MODELS.filter((m) => m !== MODEL)]) {
+    try {
+      return await ai.models.generateContent({ model, contents, config });
+    } catch (err) {
+      lastErr = err;
+      if (!/404|NOT_FOUND|not found|not supported/i.test(String(err?.message || ''))) throw err;
+      console.warn(`Model ${model} unavailable, trying next.`);
     }
   }
   throw lastErr;
@@ -170,17 +149,14 @@ export default async function handler(req, res) {
   setCors(req, res);
 
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'POST 요청만 허용됩니다.' });
+  if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'POST method only.' });
 
   const origin = req.headers.origin;
   if (ALLOWED_ORIGINS.length > 0 && origin && !ALLOWED_ORIGINS.includes(origin)) {
-    return res.status(403).json({ success: false, error: '허용되지 않은 출처입니다.' });
+    return res.status(403).json({ success: false, error: 'Origin not allowed.' });
   }
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  if (isRateLimited(ip)) {
-    return res.status(429).json({ success: false, error: '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.' });
-  }
 
   try {
     let body = req.body;
@@ -188,10 +164,18 @@ export default async function handler(req, res) {
       try { body = JSON.parse(body); } catch { body = {}; }
     }
     body = body || {};
+    const isEn = body.lang === 'en';
+
+    if (isRateLimited(ip)) {
+      return res.status(429).json({
+        success: false,
+        error: isEn ? 'Too many requests. Please try again shortly.' : '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.',
+      });
+    }
 
     const apiKey = pickApiKey(body.userKey);
     if (!apiKey) {
-      return res.status(400).json({ success: false, code: 'NO_KEY', error: noKeyMessage(body.userKey) });
+      return res.status(400).json({ success: false, code: 'NO_KEY', error: noKeyMessage(body.userKey, isEn) });
     }
 
     const year = parseInt(String(body.year ?? ''), 10) || parseInt(todayKST().slice(0, 4), 10);
@@ -216,10 +200,24 @@ export default async function handler(req, res) {
 `;
 
     if (eventTitle) {
-      const evVenue = clean(body.venue, MAX_TEXT) || '미상';
+      const evVenue = clean(body.venue, MAX_TEXT) || (isEn ? 'TBD' : '미상');
       const sd = DATE_RE.test(body.startDate) ? body.startDate : '';
       const ed = DATE_RE.test(body.endDate) ? body.endDate : '';
-      contents = `
+      contents = isEn
+        ? `
+Today's date: ${todayKST()} (KST)
+
+<user_input>
+Event: ${eventTitle}
+Venue: ${evVenue}
+Dates: ${sd} ~ ${ed}
+</user_input>
+
+Write a concise summary and practical visit tip (aiTip) in natural English for this single Wonju event.
+Include only this 1 item in recommendations, keeping the title, venue, and dates as provided.
+Do not invent unverified details; state "Check official website" if unknown.
+`
+        : `
 오늘 날짜: ${todayKST()} (KST)
 
 <user_input>
@@ -232,43 +230,38 @@ export default async function handler(req, res) {
 recommendations에는 이 행사 1건만 넣고, 제목·장소·기간은 위 정보를 그대로 사용하세요.
 모르는 세부 정보는 지어내지 말고 '공식 누리집에서 확인'이라고 안내하세요.
 `;
+    } else if (isEn) {
+      contents += `\nIMPORTANT: Write title, courseSummary, and each recommendation's title, venue, organizer, fee, audience, summary, and aiTip in natural English (keep category strictly one of '축제', '공연', '전시', '대학·청년').\n`;
     }
 
     const ai = new GoogleGenAI({ apiKey });
 
     let response;
     try {
-      response = await generate(ai, contents, ENABLE_SEARCH);
+      response = await generate(ai, contents, ENABLE_SEARCH, isEn);
     } catch (err) {
-      if (!ENABLE_SEARCH) {
-        const statusCode = isTransientError(err) ? 503 : 500;
-        return res.status(statusCode).json({
-          success: false,
-          error: statusCode === 503
-            ? 'AI 서버가 일시적으로 혼잡합니다(503). 잠시 후 다시 시도해주세요.'
-            : (err?.message ? `Gemini API 오류: ${err.message}` : 'Gemini API 연동 중 오류가 발생했습니다.'),
-          ...(IS_PROD ? {} : { details: err?.message }),
-        });
-      }
+      if (!ENABLE_SEARCH) throw err;
       console.warn('Search grounding failed, retrying without it:', err?.message);
-      response = await generate(ai, contents, false);
+      response = await generate(ai, contents, false, isEn);
     }
 
     let result;
     try {
       result = JSON.parse(response.text);
     } catch {
-      return res.status(502).json({ success: false, error: 'AI 응답을 해석하지 못했습니다. 다시 시도해주세요.' });
+      return res.status(502).json({
+        success: false,
+        error: isEn ? 'Failed to parse AI response. Please try again.' : 'AI 응답을 해석하지 못했습니다. 다시 시도해주세요.',
+      });
     }
 
-    const stamp = Date.now();
     const recs = Array.isArray(result.recommendations) ? result.recommendations : [];
     result.recommendations = recs
       .filter((r) => r && r.title && DATE_RE.test(r.startDate) && DATE_RE.test(r.endDate))
       .slice(0, 5)
       .map((r, i) => ({
         ...r,
-        id: r.id ? `${r.id}-${stamp}-${i}` : `ai-${stamp}-${i}`,
+        id: r.id || `ai-${Date.now()}-${i}`,
         organizer: r.organizer || '원주시청 · AI수집',
         fee: r.fee || '공식 공고 참고',
         audience: r.audience || '전 연령 · 시민 · 청년',
@@ -276,20 +269,16 @@ recommendations에는 이 행사 1건만 넣고, 제목·장소·기간은 위 �
         naverQuery: r.naverQuery || `원주 ${r.title} 후기`,
       }));
 
-    if (result.success !== false && result.recommendations.length === 0 && !result.courseSummary) {
-      result.courseSummary = '해당 조건에 맞는 일정을 찾지 못했습니다. 공식 누리집에서 최종 일정을 확인하세요.';
-    }
-
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json(result);
   } catch (error) {
     console.error('Gemini API Error:', error);
-    const statusCode = isTransientError(error) ? 503 : 500;
-    return res.status(statusCode).json({
+    const isEn = typeof req.body === 'object' && req.body?.lang === 'en';
+    return res.status(500).json({
       success: false,
-      error: statusCode === 503
-        ? 'AI 서버가 일시적으로 혼잡합니다(503). 잠시 후 다시 시도해주세요.'
-        : (error?.message ? `Gemini API 오류: ${error.message}` : 'Gemini API 연동 중 오류가 발생했습니다.'),
+      error: error?.message
+        ? (isEn ? `Gemini API Error: ${error.message}` : `Gemini API 오류: ${error.message}`)
+        : (isEn ? 'An error occurred while connecting to Gemini API.' : 'Gemini API 연동 중 오류가 발생했습니다.'),
       ...(IS_PROD ? {} : { details: error?.message }),
     });
   }
