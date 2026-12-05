@@ -997,19 +997,23 @@
 
       const localMap = new Map();
       const toApi = [];
-
       unique.forEach((txt) => {
-        if (EN_TRANSLATIONS[txt] !== undefined) {
-          localMap.set(txt, EN_TRANSLATIONS[txt]);
-        } else if (dynamicEnCache.has(txt)) {
-          localMap.set(txt, dynamicEnCache.get(txt));
-        } else {
-          toApi.push(txt);
-        }
+        if (EN_TRANSLATIONS[txt] !== undefined) localMap.set(txt, EN_TRANSLATIONS[txt]);
+        else if (dynamicEnCache.has(txt)) localMap.set(txt, dynamicEnCache.get(txt));
+        else toApi.push(txt.slice(0, 400)); // 서버 MAX_EACH와 맞춤
       });
 
-      for (let i = 0; i < toApi.length; i += 35) {
-        const chunk = toApi.slice(i, i + 35);
+      // 개수(35)와 총 글자 수(7000)를 모두 넘지 않게 분할
+      const chunks = [];
+      let cur = [], curLen = 0;
+      toApi.forEach((txt) => {
+        if (cur.length >= 35 || curLen + txt.length > 7000) { chunks.push(cur); cur = []; curLen = 0; }
+        cur.push(txt); curLen += txt.length;
+      });
+      if (cur.length) chunks.push(cur);
+
+      let failed = false;
+      for (const chunk of chunks) {
         try {
           const res = await fetch("/api/translate", {
             method: "POST",
@@ -1026,17 +1030,26 @@
               }
             });
           } else {
-            break;
+            failed = true;
+            console.warn("translate failed:", data);
+            if (data.code === "NO_KEY") toggleProfileModal(true);
           }
         } catch (e) {
-          break;
+          failed = true;
+          console.warn("translate error:", e);
         }
       }
+      if (failed) showToast("Translation failed. Showing original text.", "info");
 
-      return strings.map((s) => (typeof s === "string" && localMap.has(s) ? localMap.get(s) : s));
+      return strings.map((s) => {
+        if (typeof s !== "string") return s;
+        const key = s.slice(0, 400);
+        return localMap.has(s) ? localMap.get(s) : (localMap.has(key) ? localMap.get(key) : s);
+      });
     }
 
-    const AppState = {
+    
+const AppState = {
       theme: "dark",
       events: [...INITIAL_EVENTS],
       deletedEvents: [],
@@ -1050,6 +1063,7 @@
       activeModalEventId: null,
       extraModalMonth: parseInt(TODAY_STR.slice(5, 7), 10),
       entrySelectedCat: "ALL",
+      aiResult: null,
       eventColorIndex: new Map(),
       syncState: { type: "default", time: "", count: 0 }
     };
@@ -1973,6 +1987,8 @@
       }
     }
 
+    let aiRenderToken = 0;
+
     async function runAiCurator() {
       const resultEl = document.getElementById("ai-curator-result");
       const persona = document.getElementById("ai-persona-select").value;
@@ -1998,80 +2014,95 @@
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
+          AppState.aiResult = null;
           resultEl.innerHTML = `<p class="text-rose-400 font-bold">⚠️ ${escapeHtml(data.error || t("추천 생성 실패", "Failed to generate recommendations"))}</p>`;
           if (data.code === "NO_KEY") toggleProfileModal(true);
           return;
         }
-
-        let recs = Array.isArray(data.recommendations) ? [...data.recommendations] : [];
-        let titleText = data.title || t("맞춤 추천 결과", "Recommended Itinerary");
-        let summaryText = data.courseSummary || "";
-
-        if (Lang === "en") {
-          const rawTexts = [titleText, summaryText];
-          recs.forEach((r) => {
-            rawTexts.push(r.title || "", r.venue || "", r.summary || "", r.aiTip || "");
-          });
-
-          const translatedList = await translateStringsIfEn(rawTexts);
-          let cursor = 0;
-          titleText = translatedList[cursor++] || titleText;
-          summaryText = translatedList[cursor++] || summaryText;
-
-          recs = recs.map((r) => ({
-            ...r,
-            title: translatedList[cursor++] || r.title,
-            venue: translatedList[cursor++] || r.venue,
-            summary: translatedList[cursor++] || r.summary,
-            aiTip: translatedList[cursor++] || r.aiTip
-          }));
-        }
-
-        let html = `<div class="space-y-2">
-          <h4 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(titleText)}</h4>
-          <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(summaryText)}</p>
-        </div>`;
-
-        recs.forEach((r, idx) => {
-          html += `
-            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-extrabold text-sm text-brand-600 dark:text-brand-400">${idx + 1}. ${escapeHtml(r.title)}</span>
-                <button type="button" data-add-ai-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600 text-white cursor-pointer">${t("+ 달력 담기", "+ Add")}</button>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${escapeHtml(r.startDate)} ~ ${escapeHtml(r.endDate)} · 📍 ${escapeHtml(r.venue)}</p>
-              <p class="text-xs text-slate-700 dark:text-slate-200">${escapeHtml(r.summary)}</p>
-              <p class="text-[11px] text-amber-600 dark:text-amber-300">💡 ${escapeHtml(r.aiTip)}</p>
-            </div>
-          `;
-        });
-
-        resultEl.innerHTML = html;
-        resultEl.querySelectorAll("[data-add-ai-idx]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const item = recs[Number(btn.dataset.addAiIdx)];
-            if (!item) return;
-            const exists = AppState.events.some((e) => e.title === item.title && e.startDate === item.startDate);
-            if (!exists) {
-              AppState.events.push(item);
-              AppState.eventColorIndex.set(item.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
-              const [ry, rm] = item.startDate.split("-").map(Number);
-              AppState.currentYear = ry;
-              AppState.currentMonth = rm;
-              AppState.selectedDateStr = item.startDate;
-              refreshAllViews();
-              showToast(t(`'${item.title}' 일정을 달력에 담았습니다!`, `Added '${item.title}' to calendar!`), "success");
-            } else {
-              showToast(t("이미 달력에 등록된 일정입니다.", "This event is already on your calendar."), "info");
-            }
-          });
-        });
+        AppState.aiResult = {
+          title: data.title || "",
+          summary: data.courseSummary || "",
+          recs: Array.isArray(data.recommendations) ? data.recommendations : []
+        };
+        await renderAiResult();
       } catch (err) {
         resultEl.innerHTML = `<p class="text-rose-400 font-bold">${t("⚠️ 네트워크 오류가 발생했습니다.", "⚠️ Network error occurred.")}</p>`;
       }
     }
 
-    function applyStaticI18n() {
+    async function renderAiResult() {
+      const raw = AppState.aiResult;
+      const resultEl = document.getElementById("ai-curator-result");
+      if (!raw || !resultEl) return;
+      const token = ++aiRenderToken;
+
+      let titleText = raw.title || t("맞춤 추천 결과", "Recommended Itinerary");
+      let summaryText = raw.summary || "";
+      let recs = raw.recs.map((r) => ({ ...r }));
+
+      if (Lang === "en") {
+        resultEl.classList.remove("hidden");
+        const src = [titleText, summaryText, ...recs.flatMap((r) => [r.title || "", r.venue || "", r.summary || "", r.aiTip || ""])];
+        if (src.some((s) => hasKorean(s))) {
+          resultEl.innerHTML = `<p class="font-semibold text-brand-400">Translating...</p>`;
+        }
+        const list = await translateStringsIfEn(src);
+        if (token !== aiRenderToken) return; // 그 사이 언어가 또 바뀌었으면 중단
+        let c = 0;
+        titleText = list[c++] || titleText;
+        summaryText = list[c++] || summaryText;
+        recs = recs.map((r) => ({
+          ...r,
+          title: list[c++] || r.title,
+          venue: list[c++] || r.venue,
+          summary: list[c++] || r.summary,
+          aiTip: list[c++] || r.aiTip
+        }));
+      }
+
+      let html = `<div class="space-y-2">
+        <h4 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(titleText)}</h4>
+        <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(summaryText)}</p>
+      </div>`;
+
+      recs.forEach((r, idx) => {
+        html += `
+          <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-sm text-brand-600 dark:text-brand-400">${idx + 1}. ${escapeHtml(r.title)}</span>
+              <button type="button" data-add-ai-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600 text-white cursor-pointer">${t("+ 달력 담기", "+ Add")}</button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${escapeHtml(r.startDate)} ~ ${escapeHtml(r.endDate)} · 📍 ${escapeHtml(r.venue)}</p>
+            <p class="text-xs text-slate-700 dark:text-slate-200">${escapeHtml(r.summary)}</p>
+            <p class="text-[11px] text-amber-600 dark:text-amber-300">💡 ${escapeHtml(r.aiTip)}</p>
+          </div>
+        `;
+      });
+
+      resultEl.innerHTML = html;
+      resultEl.querySelectorAll("[data-add-ai-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = recs[Number(btn.dataset.addAiIdx)];
+          if (!item) return;
+          const exists = AppState.events.some((e) => e.title === item.title && e.startDate === item.startDate);
+          if (!exists) {
+            AppState.events.push(item);
+            AppState.eventColorIndex.set(item.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+            const [ry, rm] = item.startDate.split("-").map(Number);
+            AppState.currentYear = ry;
+            AppState.currentMonth = rm;
+            AppState.selectedDateStr = item.startDate;
+            refreshAllViews();
+            showToast(t(`'${item.title}' 일정을 달력에 담았습니다!`, `Added '${item.title}' to calendar!`), "success");
+          } else {
+            showToast(t("이미 달력에 등록된 일정입니다.", "This event is already on your calendar."), "info");
+          }
+        });
+      });
+    }
+
+    
+function applyStaticI18n() {
       document.documentElement.lang = Lang;
       document.title = t("원행 — 원주시 축제·행사 통합 캘린더", "Wonhaeng — Wonju Festival & Event Calendar");
 
@@ -2182,6 +2213,7 @@
         : `기준일: ${formatDisplayDate(TODAY_STR)}`;
 
       refreshAllViews();
+      if (AppState.aiResult) renderAiResult();
       if (document.getElementById("extra-events-modal").classList.contains("flex")) {
         renderExtraEventsModal();
       }
