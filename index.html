@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>원행 — 원주시 축제·행사 통합 캘린더</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '"Noto Sans KR"', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 400: '#2dd4bf', 500: '#14b8a6',
+              600: '#0d9488', 700: '#0f766e', 800: '#115e59', 900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+    .calendar-cell { transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1); }
+    .event-span-bar { transition: transform 0.12s ease, filter 0.12s ease; }
+    .event-span-bar:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-up { animation: fadeSlideUp 0.24s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 0. 앱 진입 화면 -->
+  <section id="entry-screen" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-100 via-white to-teal-50/40 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-teal-500 flex items-center justify-center text-white shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="17" rx="3" />
+            <path d="M16 2v4M8 2v4M3 9h18" />
+            <circle cx="12" cy="15" r="2" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">원행</span>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-400 border border-brand-500/30">TEAM.24</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" data-no-i18n title="Language / 언어" class="lang-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 shadow-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-500 transition cursor-pointer"><span>🌐</span><span class="lang-toggle-label">EN</span></button>
+        <button type="button" class="theme-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-500 shadow-xs transition cursor-pointer">
+          <span class="theme-toggle-icon">☀️</span>
+          <span class="theme-toggle-label">라이트</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-5 space-y-5 animate-fade-up">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-brand-500/15 text-brand-700 dark:text-brand-400 border border-brand-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="entry-today-badge">기준일: 2026.12.05 (토)</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-[40px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+          원주의 모든 축제·행사,<br/>한눈에 보고 바로 떠나세요
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          원주시청·원주관광·원주문화재단·대학 축제 일정을 월별 캘린더로 통합했습니다. 오늘 열리는 행사부터 다가오는 일정까지 한 번에 확인하세요.
+        </p>
+        <div class="pt-1 flex flex-wrap items-center gap-3">
+          <button id="btn-enter-app" type="button" class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl text-base font-extrabold bg-gradient-to-r from-brand-600 to-teal-500 hover:from-brand-500 hover:to-teal-400 text-white shadow-lg shadow-brand-600/25 transition transform hover:-translate-y-0.5 cursor-pointer">
+            <span>들어가기</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+          </button>
+        </div>
+        <div class="pt-2">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">관심 분야 선택 시 오늘 행사 또는 가장 가까운 예정 행사를 즉시 안내합니다:</p>
+          <div class="flex flex-wrap gap-1.5" id="entry-category-pills">
+            <button type="button" data-entry-cat="ALL" class="entry-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white cursor-pointer">전체</button>
+            <button type="button" data-entry-cat="축제" class="entry-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer">🎪 축제</button>
+            <button type="button" data-entry-cat="공연" class="entry-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer">🎵 공연·음악</button>
+            <button type="button" data-entry-cat="전시" class="entry-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer">🖼️ 전시·문화</button>
+            <button type="button" data-entry-cat="대학·청년" class="entry-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer">🎓 대학·청년</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4 animate-fade-up">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div class="space-y-0.5">
+            <span id="entry-spotlight-tag" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              금일 진행 중인 행사
+            </span>
+            <h2 id="entry-spotlight-heading" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+              오늘 바로 참여할 수 있는 원주 행사
+            </h2>
+          </div>
+          <span id="entry-spotlight-count" class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-500/15 text-brand-700 dark:text-brand-400">0건</span>
+        </div>
+        <div id="entry-spotlight-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+        <div id="entry-next-upcoming-bar" class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400"></div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-5 text-center sm:text-left text-xs text-slate-500 dark:text-slate-500">
+      <span>원행 · 강원대학교 원주캠퍼스 리빙랩 프로젝트 (TEAM.24 — 박수현 · 최지원 · 안주환)</span>
+    </div>
+  </section>
+
+  <!-- 1. 메인 작동 화면 -->
+  <div id="app-screen" class="hidden flex-col min-h-screen">
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <button id="btn-back-entry" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer" title="들어가기 화면으로 돌아가기">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-teal-500 flex items-center justify-center text-white shadow-sm shrink-0 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="17" rx="3" />
+              <path d="M16 2v4M8 2v4M3 9h18" />
+              <circle cx="12" cy="15" r="2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">원행</h1>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-500/15 text-brand-700 dark:text-brand-400 border border-brand-500/30">
+                원주시 축제·행사 통합 가이드
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">로고 클릭 시 홈(들어가기) 화면</p>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="btn-today-jump" type="button" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="today-label">오늘: 2026.12.05 (토)</span>
+          </button>
+
+          <button type="button" data-no-i18n title="Language / 언어" class="lang-toggle-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-500 transition cursor-pointer"><span>🌐</span><span class="lang-toggle-label">EN</span></button>
+          <button type="button" class="theme-toggle-btn inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+            <span class="theme-toggle-icon">☀️</span>
+            <span class="theme-toggle-label hidden sm:inline">라이트</span>
+          </button>
+
+          <button id="btn-open-profile-modal" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+            <span>🔑</span>
+            <span id="profile-btn-label" class="hidden sm:inline">내 설정</span>
+          </button>
+
+          <button id="btn-open-ai-modal" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-brand-600 to-teal-500 hover:from-brand-500 hover:to-teal-400 text-white shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4 text-amber-200 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            <span>AI 맞춤 추천</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400" id="stat-month-title">2026년 12월 행사</p>
+            <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5"><span id="stat-month-count">0</span><span class="text-sm font-semibold text-slate-500 dark:text-slate-400 ml-1">건</span></p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">현재 진행중</p>
+            <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5"><span id="stat-ongoing-count">0</span><span class="text-sm font-semibold text-slate-500 dark:text-slate-400 ml-1">건</span></p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">진행 예정 행사</p>
+            <p class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5"><span id="stat-upcoming-count">0</span><span class="text-sm font-semibold text-slate-500 dark:text-slate-400 ml-1">건</span></p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Gemini Live 동기화</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 mt-1.5" id="stat-sync-status">기본 실데이터 로드됨</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+        <div class="flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+          <div class="flex flex-wrap items-center gap-1.5" id="category-filters">
+            <button data-category="ALL" class="cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition cursor-pointer">전체 분야</button>
+            <button data-category="축제" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">🎪 축제</button>
+            <button data-category="공연" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">🎵 공연·음악</button>
+            <button data-category="전시" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">🖼️ 전시·문화</button>
+            <button data-category="대학·청년" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">🎓 대학·청년</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="organizer-filter" aria-label="Organizer Filter" class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="ALL">모든 주최·출처</option>
+              <option value="원주시청">원주시청 주요문화행사</option>
+              <option value="원주관광">원주관광 축제·행사</option>
+              <option value="원주문화재단">원주문화재단</option>
+              <option value="대학교·지역">대학교·지역 청년</option>
+            </select>
+
+            <div class="relative flex-1 sm:w-52">
+              <input id="search-input" type="text" placeholder="행사명, 장소 검색..." class="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </div>
+
+            <button id="btn-open-extra-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 transition cursor-pointer">
+              <span>➕</span>
+              <span id="btn-extra-label">12월 추가 행사 보기</span>
+            </button>
+
+            <button id="btn-restore-deleted" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/30 transition cursor-pointer">
+              <span>↩️</span>
+              <span id="btn-restore-label">숨김 복원 (0)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <section class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="btn-prev-year" type="button" title="이전 해 이동" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 transition cursor-pointer">≪</button>
+                <button id="btn-prev-month" type="button" aria-label="Previous Month" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <h2 id="calendar-month-heading" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white min-w-[140px] text-center">2026년 12월</h2>
+                <button id="btn-next-month" type="button" aria-label="Next Month" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+                <button id="btn-next-year" type="button" title="다음 해 이동" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 transition cursor-pointer">≫</button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+                  <input id="auto-live-refresh-chk" type="checkbox" class="rounded text-brand-600 focus:ring-brand-500" />
+                  <span>월 이동 시 자동 동기화</span>
+                </label>
+                <button id="btn-live-refresh" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition cursor-pointer">
+                  <svg id="live-refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span id="live-refresh-btn-text">12월 실시간 새로고침</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 overflow-x-auto" id="quick-month-buttons">
+                <button data-jump-month="3" class="quick-month-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">3월</button>
+                <button data-jump-month="5" class="quick-month-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">5월</button>
+                <button data-jump-month="9" class="quick-month-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">9월</button>
+                <button data-jump-month="10" class="quick-month-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">10월</button>
+                <button data-jump-month="11" class="quick-month-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">11월</button>
+                <button data-jump-month="12" class="quick-month-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer">12월</button>
+              </div>
+              <span class="text-[11px] font-medium text-brand-600 dark:text-brand-400">💡 막대·행사명 선택 시 상세보기</span>
+            </div>
+          </div>
+
+          <div id="calendar-weekday-header" class="grid grid-cols-7 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 text-center py-2.5 text-xs font-bold">
+            <div class="text-rose-500">일</div>
+            <div class="text-slate-600 dark:text-slate-300">월</div>
+            <div class="text-slate-600 dark:text-slate-300">화</div>
+            <div class="text-slate-600 dark:text-slate-300">수</div>
+            <div class="text-slate-600 dark:text-slate-300">목</div>
+            <div class="text-slate-600 dark:text-slate-300">금</div>
+            <div class="text-blue-500">토</div>
+          </div>
+
+          <div id="calendar-grid" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>축제</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>공연·음악</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>전시·문화</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>대학·청년</span>
+            </div>
+            <span id="live-sources-info" class="text-[11px] text-slate-400"></span>
+          </div>
+        </section>
+
+        <section class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col max-h-[840px]">
+          <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-brand-700 dark:text-brand-400 bg-brand-500/15 px-2.5 py-0.5 rounded-full mb-1">
+                  📍 어떤 축제가 어디서 열릴까요?
+                </span>
+                <h3 id="selected-date-heading" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">2026년 12월 5일 (토) 일정</h3>
+              </div>
+              <span id="result-badge-count" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0">0건</span>
+            </div>
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+              <button id="tab-view-day" type="button" class="py-1.5 px-3 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs transition cursor-pointer">선택한 날짜 일정</button>
+              <button id="tab-view-month" type="button" class="py-1.5 px-3 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">이번 달 전체 보기</button>
+            </div>
+          </div>
+          <div id="event-list-container" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
+        </section>
+      </div>
+
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">원주 지역 공식 행사 데이터 출처 바로가기</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">원주시청, 원주관광, 원주문화재단 및 지역 대학 홍보 공고를 수집·정리하여 제공합니다.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://www.wonju.go.kr/www/selectCtyhllCldrList.do?key=213&" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              <span>원주시청 주요문화행사</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+            </a>
+            <a href="https://www.wonju.go.kr/tour/selectTnResrceDataListT.do?key=5624&si1=80&tc10=Y&" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              <span>원주관광 축제·행사</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+            </a>
+            <a href="https://www.wcf.or.kr/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              <span>원주문화재단</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <p>원행 · 강원대학교 원주캠퍼스 리빙랩 프로젝트 (TEAM.24 — 박수현 · 최지원 · 안주환)</p>
+        <p>실제 수집 데이터 기반 · 인스타/네이버 리뷰/구글 지도 연동 지원</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 모달 1: 행사 상세 -->
+  <div id="event-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-1.5" id="modal-badges"></div>
+          <h3 id="modal-title" class="text-xl font-extrabold text-slate-900 dark:text-white leading-snug">행사명</h3>
+        </div>
+        <button id="btn-close-detail-modal" type="button" aria-label="Close" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-800/70 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70 text-sm">
+          <div>
+            <p class="text-xs font-semibold text-slate-400">📅 기간 및 요일</p>
+            <p id="modal-date" class="font-bold text-slate-800 dark:text-slate-100 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-400">📍 개최 장소</p>
+            <p id="modal-venue" class="font-bold text-slate-800 dark:text-slate-100 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-400">🏛️ 주최 · 출처</p>
+            <p id="modal-organizer" class="font-semibold text-slate-700 dark:text-slate-200 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-400">🎟️ 관람료 · 대상</p>
+            <p id="modal-fee" class="font-semibold text-slate-700 dark:text-slate-200 mt-0.5">-</p>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">행사 소개</h4>
+          <p id="modal-desc" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">-</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">실시간 후기 · SNS · 길찾기 바로가기</h4>
+          <div class="grid grid-cols-2 gap-2.5" id="modal-links-grid">
+            <a id="modal-link-insta" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-pink-500 to-amber-500 text-white hover:opacity-95 shadow-xs transition"><span>📸 인스타그램 보기</span></a>
+            <a id="modal-link-naver-review" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#03C75A] text-white hover:opacity-95 shadow-xs transition"><span>📝 네이버 블로그 리뷰</span></a>
+            <a id="modal-link-google-map" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition"><span>🗺️ 구글 지도 위치</span></a>
+            <a id="modal-link-official" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition"><span>🔗 공식 누리집 공고</span></a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-brand-500/30 bg-brand-500/10 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-brand-700 dark:text-brand-300 flex items-center gap-1.5">✨ Gemini AI 한눈에 요약 & 방문 꿀팁</span>
+            <button id="btn-generate-event-tip" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white transition cursor-pointer">Gemini AI 요약 생성</button>
+          </div>
+          <div id="modal-ai-summary-box" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line"></div>
+          <div id="modal-ai-sources" class="text-[11px] text-slate-500 dark:text-slate-400 space-y-1"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-modal-delete-event" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 transition cursor-pointer">
+            <span>🗑️</span><span>일정 지우기</span>
+          </button>
+          <button id="btn-copy-event" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white transition cursor-pointer">
+            <span>📋</span><span>일정 정보 복사하기</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 추가 행사 및 등록 -->
+  <div id="extra-events-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">월별 추가 수집 일정</span>
+          <h3 id="extra-modal-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">2026년 12월 추가 행사 보기</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-extra-prev-month" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">◀</button>
+          <button id="btn-extra-next-month" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">▶</button>
+          <button id="btn-close-extra-modal" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+          기본 달력 외에 해당 월에 추가로 수집된 원주 지역 플리마켓·버스킹·캠퍼스 반짝 행사를 확인하고 달력에 담을 수 있습니다.
+        </p>
+        <div id="extra-events-list" class="space-y-3"></div>
+
+        <form id="custom-event-form" class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-brand-600 dark:text-brand-400">✍️ 새 단기 행사 직접 등록하기</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="custom-title" type="text" required placeholder="행사명 (예: 원주 청년 플리마켓)" class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white" />
+            <input id="custom-venue" type="text" required placeholder="장소 (예: 중앙동 문화의거리)" class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white" />
+            <input id="custom-start" type="date" required value="2026-12-12" class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white" />
+            <input id="custom-end" type="date" required value="2026-12-13" class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <select id="custom-category" class="px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-semibold">
+              <option value="축제">🎪 축제</option>
+              <option value="공연">🎵 공연·음악</option>
+              <option value="전시">🖼️ 전시·문화</option>
+              <option value="대학·청년">🎓 대학·청년</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 hover:bg-brand-500 text-white transition cursor-pointer">+ 달력에 등록</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 3: Gemini API 큐레이터 -->
+  <div id="ai-curator-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-brand-600 dark:text-brand-400">Gemini API 실시간 큐레이션</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">나에게 딱 맞는 원주 행사 AI 추천</h3>
+        </div>
+        <button id="btn-close-ai-modal" type="button" aria-label="Close" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          조건에 맞춰 원주시 축제·문화행사 코스를 Gemini AI가 추천하고 달력에 바로 추가할 수 있게 정리합니다.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ai-persona-select" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">누구와 함께 가시나요?</label>
+            <select id="ai-persona-select" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="대학생·청년 (친구/데이트)">🎓 대학생·청년 (친구/데이트)</option>
+              <option value="원주시민 가족 (아이·부모님)">👨‍👩‍👧‍👦 원주시민 가족 (아이·부모님)</option>
+              <option value="타지 관광객 (원주 여행)">🧳 타지 관광객 (원주 여행)</option>
+              <option value="혼자 즐기는 전시·공연 산책">🎧 혼자 즐기는 전시·공연 산책</option>
+            </select>
+          </div>
+          <div>
+            <label for="ai-period-select" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">언제 방문 예정인가요?</label>
+            <select id="ai-period-select" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="12월 연말 및 크리스마스 시즌">12월 연말 · 크리스마스</option>
+              <option value="이번 주 및 가까운 주말">이번 주 · 가까운 주말</option>
+              <option value="무료 입장 문화 행사 중심">무료 입장 행사 위주</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="ai-extra-note" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">원하는 분위기나 지역 (선택)</label>
+          <input id="ai-extra-note" type="text" placeholder="예: 중앙동 미로시장 근처, 겨울 야간 조명 축제" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <button id="btn-run-ai-curator" type="button" class="w-full py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-brand-600 to-teal-500 hover:from-brand-500 hover:to-teal-400 text-white shadow-sm transition cursor-pointer">
+          ✨ Gemini API 연동 AI 추천 받기
+        </button>
+        <div id="ai-curator-result" class="hidden rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-4 text-sm text-slate-700 dark:text-slate-200 leading-relaxed space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 4: 내 프로필 · 개인 API 키 -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-brand-600 dark:text-brand-400">내 프로필 · 숨김 목록 저장</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">개인 API 키 설정</h3>
+        </div>
+        <button id="btn-close-profile-modal" type="button" aria-label="Close" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+          <span class="font-bold text-slate-600 dark:text-slate-300">현재 프로필</span>
+          <span id="profile-current-label" class="font-extrabold text-brand-600 dark:text-brand-400">게스트</span>
+        </div>
+
+        <div class="space-y-2">
+          <label for="profile-api-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300">내 Gemini API 키 (AIza... 또는 AQ....)</label>
+          <input id="profile-api-input" type="password" autocomplete="off" placeholder="AI Studio에서 복사한 키 붙여넣기 (AIza... 또는 AQ....)" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <label class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+            <input id="profile-remember-chk" type="checkbox" checked class="rounded text-brand-600" />
+            <span>이 기기에 키 기억하기 (공용 PC에서는 끄세요)</span>
+          </label>
+          <p class="text-[11px] text-slate-400 leading-relaxed">AI Studio에서 복사한 Gemini API 키(<code>AIza...</code> 또는 <code>AQ....</code>)를 넣으면 서버 환경변수가 없어도 AI 추천·요약·번역이 바로 작동합니다. 키는 AI 요청 시에만 서버로 전달되며 서버에 저장되지 않습니다.</p>
+          <div class="flex gap-2">
+            <button id="btn-profile-save" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-brand-600 to-teal-500 text-white cursor-pointer">저장하고 적용</button>
+            <button id="btn-profile-guest" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">게스트로 전환</button>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">숨김 목록 백업 · 다른 기기로 옮기기</h4>
+          <textarea id="profile-backup-text" rows="3" placeholder="백업 코드를 붙여넣거나, '내보내기'로 생성하세요" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-mono"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-profile-export" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 dark:bg-slate-700 text-white cursor-pointer">📤 내보내기(복사)</button>
+            <button id="btn-profile-import" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 cursor-pointer">📥 가져오기(합치기)</button>
+            <button id="btn-profile-wipe" type="button" class="ml-auto px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 cursor-pointer">🗑️ 이 프로필 데이터 삭제</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getTodayKST() {
+      return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+    }
+    const TODAY_STR = getTodayKST();
+    const DAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+    const DAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    // 겹치는 일정마다 뚜렷하게 구분되는 연속 막대 색상
+    const SPAN_BAR_COLORS = [
+      "bg-rose-500 text-white border-rose-600",
+      "bg-teal-600 text-white border-teal-700",
+      "bg-indigo-600 text-white border-indigo-700",
+      "bg-amber-500 text-slate-950 border-amber-600",
+      "bg-purple-600 text-white border-purple-700",
+      "bg-sky-600 text-white border-sky-700"
+    ];
+
+    const INITIAL_EVENTS = [
+      {
+        id: "wj-01",
+        title: "2026 원주그림책페스티벌 <새로운 독자, 환대의 노래>",
+        category: "축제",
+        organizer: "원주문화재단",
+        startDate: "2026-11-06",
+        endDate: "2026-11-29",
+        venue: "원주 남산골문화센터 일원",
+        fee: "무료 (일부 체험 사전신청)",
+        audience: "전 연령 · 가족 · 청년",
+        summary: "원주시 대표 그림책 문화축제로 주제전시, 그림책 작가와의 만남, 야외 독서 체험 및 시민 참여 프로그램이 남산골문화센터 일원에서 열립니다.",
+        officialUrl: "https://www.wcf.or.kr/perform/concert/index.php?tsort=1&msort=8&s_concert_genre=4",
+        instaTag: "원주그림책페스티벌",
+        naverQuery: "원주 그림책페스티벌 남산골문화센터 후기"
+      },
+      {
+        id: "wj-02",
+        title: "황금빛 물결: 반계리 은행나무 아트 오브제 프로젝트",
+        category: "전시",
+        organizer: "원주문화재단",
+        startDate: "2026-11-02",
+        endDate: "2026-11-27",
+        venue: "원주문화재단 및 문막 반계리 일원",
+        fee: "무료 관람",
+        audience: "원주시민 · 관광객 · 청년",
+        summary: "천연기념물 반계리 은행나무의 계절적 아름다움을 현대 미술 아트 오브제와 지역 예술가들의 설치 작품으로 재해석한 기획 전시입니다.",
+        officialUrl: "https://www.wcf.or.kr/",
+        instaTag: "반계리은행나무",
+        naverQuery: "원주 반계리 은행나무 아트 오브제 전시"
+      },
+      {
+        id: "wj-03",
+        title: "연세 기획전시 <그림책이 펼치는 환대의 시간>",
+        category: "대학·청년",
+        organizer: "대학교·지역",
+        startDate: "2026-10-27",
+        endDate: "2026-11-26",
+        venue: "연세대학교 미래캠퍼스 매지호수 일대",
+        fee: "무료 관람",
+        audience: "대학생 · 청년 · 시민",
+        summary: "지역 대학(연세대 미래캠퍼스)과 원주문화재단이 협력해 매지호수 산책로 일대에서 선보이는 야외 그림책 명장면 기획 전시입니다.",
+        officialUrl: "https://www.wcf.or.kr/",
+        instaTag: "연세대미래캠퍼스",
+        naverQuery: "연세대 미래캠퍼스 매지호수 그림책 전시"
+      },
+      {
+        id: "wj-05",
+        title: "김영준 작가 초대전 「마침내, 빛은 사랑이어라」",
+        category: "전시",
+        organizer: "원주문화재단",
+        startDate: "2026-11-10",
+        endDate: "2026-12-06",
+        venue: "원주 치악예술관 전시실",
+        fee: "무료 관람",
+        audience: "전 연령",
+        summary: "빛과 색채를 주제로 한 김영준 작가의 회화 및 조형 작품 초대전으로 치악예술관 전시실에서 진행됩니다.",
+        officialUrl: "https://www.wcf.or.kr/",
+        instaTag: "치악예술관",
+        naverQuery: "원주 치악예술관 김영준 작가 초대전"
+      },
+      {
+        id: "wj-10",
+        title: "미로, 기웃 (2회차) — 중앙동 미로예술시장 주말 축제",
+        category: "축제",
+        organizer: "원주문화재단",
+        startDate: "2026-11-28",
+        endDate: "2026-11-29",
+        venue: "원주 중앙동 미로예술원주시장 일원",
+        fee: "무료 입장",
+        audience: "청년 · 관광객 · 가족",
+        summary: "원주 중앙시장 2층 미로예술시장 골목 곳곳에서 공예 플리마켓, 버스킹, 골목 투어 체험이 어우러지는 주말 문화축제입니다.",
+        officialUrl: "https://www.wcf.or.kr/perform/concert/index.php?tsort=1&msort=8&s_concert_genre=4",
+        instaTag: "미로예술시장",
+        naverQuery: "원주 미로예술시장 미로기웃 후기"
+      },
+      {
+        id: "wj-12",
+        title: "2026 원주 윈터 라이트 & 행구수변공원 빛축제",
+        category: "축제",
+        organizer: "원주관광",
+        startDate: "2026-12-05",
+        endDate: "2026-12-27",
+        venue: "원주 행구수변공원 및 혁신도시 미리내공원 일원",
+        fee: "무료 관람",
+        audience: "전 연령 · 가족 · 연인",
+        summary: "연말 야간 경관 조명 포토존과 주말 캐럴 버스킹, 청년 핸드메이드 플리마켓이 함께 열리는 원주 겨울 대표 빛 축제입니다.",
+        officialUrl: "https://www.wonju.go.kr/tour/selectTnResrceDataListT.do?key=5624&si1=80&tc10=Y&",
+        instaTag: "원주행구수변공원",
+        naverQuery: "원주 행구수변공원 빛축제 후기"
+      },
+      {
+        id: "wj-13",
+        title: "원주시립교향악단 송년 특별음악회 <겨울의 선율>",
+        category: "공연",
+        organizer: "원주문화재단",
+        startDate: "2026-12-11",
+        endDate: "2026-12-12",
+        venue: "원주 백운아트홀",
+        fee: "전석 5,000원 (대학생 50% 할인)",
+        audience: "원주시민 · 대학생 · 가족",
+        summary: "한 해를 마무리하며 원주시립교향악단이 선보이는 송년 클래식 갈라 콘서트입니다.",
+        officialUrl: "https://www.wcf.or.kr/",
+        instaTag: "원주시립교향악단",
+        naverQuery: "원주시립교향악단 송년음악회 후기"
+      },
+      {
+        id: "wj-14",
+        title: "강원대 원주캠퍼스 · 지역청년 연말 창업·메이커 페어",
+        category: "대학·청년",
+        organizer: "대학교·지역",
+        startDate: "2026-12-17",
+        endDate: "2026-12-18",
+        venue: "강원대학교 원주캠퍼스 중앙도서관 광장 및 창업보육센터",
+        fee: "무료 입장",
+        audience: "대학생 · 지역 청년 · 예비창업자",
+        summary: "원주권 대학생 캡스톤 디자인 시제품 전시와 로컬 크리에이터 네트워킹, 플리마켓이 열리는 청년 페어입니다.",
+        officialUrl: "https://www.kangwon.ac.kr/",
+        instaTag: "강원대원주캠퍼스",
+        naverQuery: "강원대학교 원주캠퍼스 창업 페어"
+      },
+      {
+        id: "wj-15",
+        title: "원주한지테마파크 크리스마스 한지 조명 위크",
+        category: "전시",
+        organizer: "원주시청",
+        startDate: "2026-12-19",
+        endDate: "2026-12-25",
+        venue: "원주한지테마파크 일원 (한지공원길 151)",
+        fee: "야외 무료 / 체험 유료",
+        audience: "가족 · 연인 · 관광객",
+        summary: "전통 닥종이 한지로 제작한 크리스마스 트리 및 대형 등불 전시와 한지 무드등 만들기 체험이 진행됩니다.",
+        officialUrl: "https://www.wonju.go.kr/www/selectCtyhllCldrList.do?key=213&",
+        instaTag: "원주한지테마파크",
+        naverQuery: "원주한지테마파크 크리스마스 한지 조명"
+      },
+      {
+        id: "wj-24",
+        title: "2026 원주 만두축제 (원주 대표 먹거리 축제)",
+        category: "축제",
+        organizer: "원주시청",
+        startDate: "2026-10-23",
+        endDate: "2026-10-25",
+        venue: "원주 중앙동 전통시장 · 문화의거리 일원",
+        fee: "무료 입장",
+        audience: "전 연령 · 관광객 · 청년",
+        summary: "'만두는 원주, 원주는 만두'를 주제로 전통 만두부터 세계 만두, 라이브 쿠킹쇼, 야시장 먹거리 부스가 펼쳐지는 원주 대표 가을 축제입니다.",
+        officialUrl: "https://www.wonju.go.kr/tour/selectTnResrceDataListT.do?key=5624&si1=80&tc10=Y&",
+        instaTag: "원주만두축제",
+        naverQuery: "2026 원주 만두축제 후기"
+      }
+    ];
+
+    const EXTRA_POOL_BY_MONTH = {
+      11: [
+        {
+          id: "extra-11-1",
+          title: "원주 중앙동 청춘 야시장 & 어쿠스틱 버스킹",
+          category: "축제",
+          organizer: "대학교·지역",
+          startDate: "2026-11-21",
+          endDate: "2026-11-22",
+          venue: "원주 중앙동 문화의거리 상설무대",
+          fee: "무료",
+          audience: "대학생 · 청년 · 관광객",
+          summary: "지역 청년 뮤지션 라이브 버스킹과 로컬 간식 부스가 어우러지는 주말 야간 행사입니다.",
+          officialUrl: "https://www.wonju.go.kr/www/selectCtyhllCldrList.do?key=213&",
+          instaTag: "원주문화의거리",
+          naverQuery: "원주 문화의거리 버스킹 야시장"
+        }
+      ],
+      12: [
+        {
+          id: "extra-12-1",
+          title: "미로예술시장 연말 굿즈 플리마켓 <겨울 산책>",
+          category: "축제",
+          organizer: "원주문화재단",
+          startDate: "2026-12-12",
+          endDate: "2026-12-13",
+          venue: "원주 중앙시장 2층 미로예술시장",
+          fee: "무료 입장",
+          audience: "청년 · 커플 · 가족",
+          summary: "원주 로컬 공방 작가들의 연말 크리스마스 소품·다이어리 마켓과 원데이 클래스가 열립니다.",
+          officialUrl: "https://www.wcf.or.kr/",
+          instaTag: "미로예술시장",
+          naverQuery: "원주 미로예술시장 플리마켓"
+        },
+        {
+          id: "extra-12-2",
+          title: "치악산 구룡사 제야의 종 타종 및 해맞이 문화행사",
+          category: "공연",
+          organizer: "원주관광",
+          startDate: "2026-12-31",
+          endDate: "2026-12-31",
+          venue: "치악산 구룡사 및 치악종각 일원",
+          fee: "무료",
+          audience: "원주시민 · 관광객",
+          summary: "한 해를 보내며 타종식, 국악 축하 공연, 따뜻한 차 나눔이 함께 열리는 연말 특별 행사입니다.",
+          officialUrl: "https://www.wonju.go.kr/tour/selectTnResrceDataListT.do?key=5624&si1=80&tc10=Y&",
+          instaTag: "치악산구룡사",
+          naverQuery: "원주 치악종각 제야의 종 타종행사"
+        }
+      ]
+    };
+
+    const EN_TRANSLATIONS = {
+      "원행": "Wonhaeng",
+      "원주시 축제·행사 통합 가이드": "Wonju Festival & Event Guide",
+      "원주의 모든 축제·행사,": "All Wonju Festivals & Events,",
+      "한눈에 보고 바로 떠나세요": "At a Glance, Ready to Go",
+      "원주시청·원주관광·원주문화재단·대학 축제 일정을 월별 캘린더로 통합했습니다. 오늘 열리는 행사부터 다가오는 일정까지 한 번에 확인하세요.":
+        "Unified monthly calendar of Wonju City Hall, Wonju Tourism, Cultural Foundation, and university events. Check today's and upcoming events in one place.",
+      "들어가기": "Enter App",
+      "관심 분야 선택 시 오늘 행사 또는 가장 가까운 예정 행사를 즉시 안내합니다:":
+        "Select an interest to see today's or the nearest upcoming event:",
+      "전체": "All",
+      "전체 분야": "All Categories",
+      "🎪 축제": "🎪 Festivals",
+      "🎵 공연·음악": "🎵 Concerts",
+      "🖼️ 전시·문화": "🖼️ Exhibitions",
+      "🎓 대학·청년": "🎓 Campus & Youth",
+      "축제": "Festival",
+      "공연": "Concert",
+      "전시": "Exhibition",
+      "대학·청년": "Campus",
+      "금일 진행 중인 행사": "Happening Today",
+      "가장 가까운 예정 행사": "Nearest Upcoming Event",
+      "오늘 바로 참여할 수 있는 원주 행사": "Wonju Events Happening Today",
+      "로고 클릭 시 홈(들어가기) 화면": "Click logo for Home screen",
+      "내 설정": "My Settings",
+      "AI 맞춤 추천": "AI Curator",
+      "현재 진행중": "Ongoing",
+      "진행 예정 행사": "Upcoming",
+      "Gemini Live 동기화": "Gemini Live Sync",
+      "모든 주최·출처": "All Organizers",
+      "원주시청 주요문화행사": "Wonju City Hall",
+      "원주관광 축제·행사": "Wonju Tourism",
+      "원주문화재단": "Wonju Cultural Foundation",
+      "대학교·지역 청년": "Campus & Youth",
+      "월 이동 시 자동 동기화": "Auto-sync on month change",
+      "선택한 날짜 일정": "Selected Date",
+      "이번 달 전체 보기": "All This Month",
+      "일정 지우기": "Hide Event",
+      "일정 정보 복사하기": "Copy Info",
+      "숨기기": "Hide",
+      "진행중": "Ongoing",
+      "진행예정": "Upcoming",
+      "종료": "Ended",
+      "다크": "Dark",
+      "라이트": "Light"
+    };
+
+    let Lang = "ko";
+    const dynamicEnCache = new Map();
+
+    function trStr(koText) {
+      if (Lang !== "en") return koText;
+      if (EN_TRANSLATIONS[koText]) return EN_TRANSLATIONS[koText];
+      if (dynamicEnCache.has(koText)) return dynamicEnCache.get(koText);
+      return koText;
+    }
+
+    const AppState = {
+      theme: "dark",
+      events: [...INITIAL_EVENTS],
+      deletedEvents: [],
+      currentYear: parseInt(TODAY_STR.slice(0, 4), 10),
+      currentMonth: parseInt(TODAY_STR.slice(5, 7), 10),
+      selectedDateStr: TODAY_STR,
+      selectedCategory: "ALL",
+      selectedOrganizer: "ALL",
+      searchQuery: "",
+      rightPanelViewMode: "day",
+      activeModalEventId: null,
+      extraModalMonth: parseInt(TODAY_STR.slice(5, 7), 10),
+      entrySelectedCat: "ALL",
+      eventColorIndex: new Map()
+    };
+
+    INITIAL_EVENTS.forEach((ev, idx) => AppState.eventColorIndex.set(ev.id, idx % SPAN_BAR_COLORS.length));
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function toYmd(y, m, d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
+
+    function formatDisplayDate(ymd) {
+      const [y, m, d] = ymd.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (Lang === "en") {
+        return `${MONTHS_EN[m - 1]} ${d}, ${y} (${DAYS_EN[dt.getDay()]})`;
+      }
+      return `${y}년 ${m}월 ${d}일 (${DAYS_KO[dt.getDay()]})`;
+    }
+
+    function diffDays(fromYmd, toYmdStr) {
+      const [y1, m1, d1] = fromYmd.split("-").map(Number);
+      const [y2, m2, d2] = toYmdStr.split("-").map(Number);
+      const t1 = Date.UTC(y1, m1 - 1, d1);
+      const t2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((t2 - t1) / 86400000);
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className = `px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shadow-lg border backdrop-blur-md pointer-events-auto transition animate-fade-up ${
+        type === "success" ? "bg-emerald-600/95 border-emerald-500" : "bg-slate-800/95 border-slate-700"
+      }`;
+      toast.innerText = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3200);
+    }
+
+    function formatRangeDisplay(sStr, eStr) {
+      if (sStr === eStr) return sStr;
+      return `${sStr} ~ ${eStr}`;
+    }
+
+    function isEventActiveOnDate(evt, dateStr) {
+      return evt.startDate <= dateStr && dateStr <= evt.endDate;
+    }
+
+    function getEventStatus(evt, targetDateStr = TODAY_STR) {
+      if (evt.endDate < targetDateStr) return "ended";
+      if (evt.startDate <= targetDateStr && targetDateStr <= evt.endDate) return "ongoing";
+      return "upcoming";
+    }
+
+    function getCategoryColorBadgeClass(cat) {
+      switch (cat) {
+        case "축제": return "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30";
+        case "공연": return "bg-brand-500/15 text-brand-700 dark:text-brand-400 border-brand-500/30";
+        case "전시": return "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30";
+        case "대학·청년": return "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30";
+        default: return "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30";
+      }
+    }
+
+    function getFilteredEvents() {
+      return AppState.events.filter((evt) => {
+        if (AppState.selectedCategory !== "ALL" && evt.category !== AppState.selectedCategory) return false;
+        if (AppState.selectedOrganizer !== "ALL" && evt.organizer !== AppState.selectedOrganizer) return false;
+        if (AppState.searchQuery.trim() !== "") {
+          const q = AppState.searchQuery.toLowerCase();
+          const matchTitle = evt.title.toLowerCase().includes(q);
+          const matchVenue = evt.venue.toLowerCase().includes(q);
+          const enT = String(trStr(evt.title)).toLowerCase();
+          const enV = String(trStr(evt.venue)).toLowerCase();
+          if (!matchTitle && !matchVenue && !enT.includes(q) && !enV.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // =====================================================================
+    // 개인 프로필 / API 키 / 숨김 목록 저장 (LocalStorage)
+    // =====================================================================
+    const Profile = { id: "guest" };
+    let sessionApiKey = "";
+    const LS_PROFILE = "wj_profile_id";
+    const hiddenKey = (id) => (id === "guest" ? "wj_hidden_event_ids" : `wj_hidden_${id}`);
+    const apiKeyStore = (id) => `wj_apikey_${id}`;
+
+    function getApiKey() { return sessionApiKey; }
+    function isValidGeminiKeyFormat(k) {
+      return /^[A-Za-z0-9._-]{20,300}$/.test(String(k ?? "").trim());
+    }
+
+    async function hashKey(key) {
+      try {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+      } catch (e) {
+        let h = 5381;
+        for (const c of key) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0;
+        return "f" + h.toString(16);
+      }
+    }
+
+    function readHiddenIds(id) {
+      try {
+        const raw = window.localStorage.getItem(hiddenKey(id));
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function writeHiddenIds(id, ids) {
+      try { window.localStorage.setItem(hiddenKey(id), JSON.stringify([...new Set(ids)])); }
+      catch (err) { console.warn("저장 실패:", err); }
+    }
+
+    function applyHiddenIds(ids) {
+      AppState.events.push(...AppState.deletedEvents);
+      AppState.deletedEvents = [];
+      (ids || []).forEach((id) => {
+        const i = AppState.events.findIndex((e) => e.id === id);
+        if (i !== -1) AppState.deletedEvents.push(AppState.events.splice(i, 1)[0]);
+      });
+    }
+
+    function saveDeletedState() {
+      writeHiddenIds(Profile.id, AppState.deletedEvents.map((e) => e.id));
+    }
+
+    function loadDeletedState() {
+      try {
+        const saved = window.localStorage.getItem(LS_PROFILE);
+        if (saved) {
+          Profile.id = saved;
+          const k = window.localStorage.getItem(apiKeyStore(saved));
+          if (k) sessionApiKey = k;
+        }
+      } catch (e) {}
+      applyHiddenIds(readHiddenIds(Profile.id) || []);
+      updateProfileBadge();
+    }
+
+    function updateProfileBadge() {
+      const label = document.getElementById("profile-btn-label");
+      const cur = document.getElementById("profile-current-label");
+      const text = Profile.id === "guest" ? (Lang === "en" ? "Guest" : "게스트") : `ID · ${Profile.id.slice(0, 6)}`;
+      if (label) label.innerText = Profile.id === "guest" ? trStr("내 설정") : text;
+      if (cur) cur.innerText = text + (sessionApiKey ? (Lang === "en" ? " (API Key Active)" : " (API 키 적용됨)") : (Lang === "en" ? " (No Key)" : " (키 없음)"));
+    }
+
+    function toggleProfileModal(open) {
+      const m = document.getElementById("profile-modal");
+      if (!m) return;
+      m.classList.toggle("hidden", !open);
+      m.classList.toggle("flex", open);
+      if (open) updateProfileBadge();
+    }
+
+    async function saveProfileFromInput() {
+      const key = document.getElementById("profile-api-input").value.trim();
+      if (!key) { showToast("API 키를 입력해주세요.", "info"); return; }
+      if (!isValidGeminiKeyFormat(key)) {
+        showToast("입력한 값이 Gemini API 키 형식이 아니에요. AI Studio에서 복사한 키(AIza... 또는 AQ....)를 넣어주세요.", "info");
+        return;
+      }
+      const id = await hashKey(key);
+      const remember = document.getElementById("profile-remember-chk").checked;
+
+      if (readHiddenIds(id) === null) writeHiddenIds(id, AppState.deletedEvents.map((e) => e.id));
+
+      Profile.id = id;
+      sessionApiKey = key;
+      try {
+        window.localStorage.setItem(LS_PROFILE, id);
+        if (remember) window.localStorage.setItem(apiKeyStore(id), key);
+        else window.localStorage.removeItem(apiKeyStore(id));
+      } catch (e) {}
+
+      applyHiddenIds(readHiddenIds(id) || []);
+      document.getElementById("profile-api-input").value = "";
+      toggleProfileModal(false);
+      refreshAllViews();
+      showToast("Gemini API 키가 적용되었습니다! 이제 실시간 새로고침 및 AI 기능을 쓸 수 있어요.", "success");
+    }
+
+    function switchToGuest() {
+      sessionApiKey = "";
+      Profile.id = "guest";
+      try { window.localStorage.removeItem(LS_PROFILE); } catch (e) {}
+      applyHiddenIds(readHiddenIds("guest") || []);
+      refreshAllViews();
+      showToast("게스트 모드로 전환했습니다.", "info");
+    }
+
+    function exportHidden() {
+      const payload = { v: 1, ids: AppState.deletedEvents.map((e) => e.id) };
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      document.getElementById("profile-backup-text").value = code;
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).catch(() => {});
+      showToast("백업 코드를 생성했습니다.", "success");
+    }
+
+    function importHidden() {
+      const code = document.getElementById("profile-backup-text").value.trim();
+      if (!code) { showToast("백업 코드를 붙여넣어주세요.", "info"); return; }
+      try {
+        const data = JSON.parse(decodeURIComponent(escape(atob(code))));
+        if (!data || !Array.isArray(data.ids)) throw new Error("bad");
+        const merged = [...new Set([...AppState.deletedEvents.map((e) => e.id), ...data.ids])];
+        writeHiddenIds(Profile.id, merged);
+        applyHiddenIds(merged);
+        refreshAllViews();
+        showToast(`숨김 ${data.ids.length}건을 합쳤습니다.`, "success");
+      } catch (e) {
+        showToast("올바른 백업 코드가 아닙니다.", "info");
+      }
+    }
+
+    function wipeProfileData() {
+      try {
+        window.localStorage.removeItem(hiddenKey(Profile.id));
+        window.localStorage.removeItem(apiKeyStore(Profile.id));
+      } catch (e) {}
+      applyHiddenIds([]);
+      if (Profile.id !== "guest") switchToGuest(); else refreshAllViews();
+      showToast("이 프로필의 저장 데이터를 삭제했습니다.", "info");
+    }
+
+    function deleteEvent(eventId) {
+      const idx = AppState.events.findIndex((e) => e.id === eventId);
+      if (idx !== -1) {
+        const removed = AppState.events.splice(idx, 1)[0];
+        AppState.deletedEvents.push(removed);
+        saveDeletedState();
+        refreshAllViews();
+        showToast(`'${trStr(removed.title)}' 일정을 숨겼습니다.`, "info");
+      }
+    }
+
+    function restoreDeletedEvents() {
+      if (AppState.deletedEvents.length === 0) return;
+      const count = AppState.deletedEvents.length;
+      AppState.events.push(...AppState.deletedEvents);
+      AppState.deletedEvents = [];
+      saveDeletedState();
+      refreshAllViews();
+      showToast(`숨긴 일정 ${count}건을 모두 복원했습니다.`, "success");
+    }
+
+    // =====================================================================
+    // 렌더링 함수들 (통계 / 연속 막대 달력 / 우측 일정 / 진입 화면 / 모달)
+    // =====================================================================
+    function renderRestoreButton() {
+      const btn = document.getElementById("btn-restore-deleted");
+      const label = document.getElementById("btn-restore-label");
+      if (!btn || !label) return;
+      if (AppState.deletedEvents.length > 0) {
+        btn.classList.remove("hidden");
+        label.innerText = Lang === "en"
+          ? `Restore Hidden (${AppState.deletedEvents.length})`
+          : `숨김 복원 (${AppState.deletedEvents.length})`;
+      } else {
+        btn.classList.add("hidden");
+      }
+    }
+
+    function renderAppHeaderStats() {
+      const y = AppState.currentYear;
+      const m = AppState.currentMonth;
+      const monthPrefix = `${y}-${pad2(m)}`;
+      const filtered = getFilteredEvents();
+
+      const monthEvents = filtered.filter(
+        (ev) => ev.startDate.startsWith(monthPrefix) || ev.endDate.startsWith(monthPrefix) || (ev.startDate < `${monthPrefix}-01` && ev.endDate > `${monthPrefix}-31`)
+      );
+      const ongoing = filtered.filter((ev) => getEventStatus(ev, TODAY_STR) === "ongoing");
+      const upcoming = filtered.filter((ev) => getEventStatus(ev, TODAY_STR) === "upcoming");
+
+      document.getElementById("stat-month-title").innerText = Lang === "en"
+        ? `${MONTHS_EN[m - 1]} ${y} Events`
+        : `${y}년 ${m}월 행사`;
+      document.getElementById("stat-month-count").innerText = String(monthEvents.length);
+      document.getElementById("stat-ongoing-count").innerText = String(ongoing.length);
+      document.getElementById("stat-upcoming-count").innerText = String(upcoming.length);
+
+      document.getElementById("btn-extra-label").innerText = Lang === "en"
+        ? `More ${MONTHS_EN[m - 1]} Events`
+        : `${m}월 추가 행사 보기`;
+      document.getElementById("live-refresh-btn-text").innerText = Lang === "en"
+        ? `Live Sync ${MONTHS_EN[m - 1]}`
+        : `${m}월 실시간 새로고침`;
+
+      document.querySelectorAll(".quick-month-btn").forEach((btn) => {
+        const jm = Number(btn.dataset.jumpMonth);
+        btn.innerText = Lang === "en" ? MONTHS_EN[jm - 1] : `${jm}월`;
+        btn.className = jm === m
+          ? "quick-month-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer"
+          : "quick-month-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer";
+      });
+    }
+
+    function buildMonthWeeks(year, month) {
+      const firstDay = new Date(year, month - 1, 1);
+      const lastDay = new Date(year, month, 0);
+      const startOffset = firstDay.getDay();
+      const totalDays = lastDay.getDate();
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) {
+        const dt = new Date(year, month - 1, 1 - (startOffset - i));
+        cells.push({ ymd: toYmd(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()), day: dt.getDate(), inMonth: false, dow: dt.getDay() });
+      }
+      for (let d = 1; d <= totalDays; d++) {
+        const dt = new Date(year, month - 1, d);
+        cells.push({ ymd: toYmd(year, month, d), day: d, inMonth: true, dow: dt.getDay() });
+      }
+      while (cells.length % 7 !== 0) {
+        const nextIdx = cells.length - (startOffset + totalDays) + 1;
+        const dt = new Date(year, month, nextIdx);
+        cells.push({ ymd: toYmd(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()), day: dt.getDate(), inMonth: false, dow: dt.getDay() });
+      }
+
+      const weeks = [];
+      for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+      return weeks;
+    }
+
+    function layoutWeekEvents(weekCells, filteredEvents) {
+      const weekStart = weekCells[0].ymd;
+      const weekEnd = weekCells[6].ymd;
+
+      const overlapping = filteredEvents.filter((ev) => ev.startDate <= weekEnd && ev.endDate >= weekStart);
+      const segments = overlapping.map((ev) => {
+        const segStart = ev.startDate < weekStart ? weekStart : ev.startDate;
+        const segEnd = ev.endDate > weekEnd ? weekEnd : ev.endDate;
+        const startCol = weekCells.findIndex((c) => c.ymd === segStart);
+        const endCol = weekCells.findIndex((c) => c.ymd === segEnd);
+        return {
+          event: ev,
+          startCol: startCol === -1 ? 0 : startCol,
+          endCol: endCol === -1 ? 6 : endCol,
+          isRealStart: ev.startDate === segStart,
+          isRealEnd: ev.endDate === segEnd
+        };
+      });
+
+      segments.sort((a, b) => a.startCol - b.startCol || b.endCol - a.endCol);
+
+      const tracks = [];
+      segments.forEach((seg) => {
+        let placed = false;
+        for (let t = 0; t < tracks.length; t++) {
+          const last = tracks[t][tracks[t].length - 1];
+          if (last.endCol < seg.startCol) {
+            tracks[t].push(seg);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) tracks.push([seg]);
+      });
+      return tracks;
+    }
+
+    function renderCalendar() {
+      const y = AppState.currentYear;
+      const m = AppState.currentMonth;
+      document.getElementById("calendar-month-heading").innerText = Lang === "en"
+        ? `${MONTHS_EN[m - 1]} ${y}`
+        : `${y}년 ${m}월`;
+
+      const filtered = getFilteredEvents();
+      const weeks = buildMonthWeeks(y, m);
+      const grid = document.getElementById("calendar-grid");
+      grid.innerHTML = "";
+
+      const MAX_VISIBLE_TRACKS = 8;
+
+      weeks.forEach((weekCells) => {
+        const tracks = layoutWeekEvents(weekCells, filtered);
+        const visibleTracks = tracks.slice(0, MAX_VISIBLE_TRACKS);
+        const hiddenTrackCount = Math.max(0, tracks.length - MAX_VISIBLE_TRACKS);
+        const minHeightPx = Math.max(96, 36 + visibleTracks.length * 23 + (hiddenTrackCount > 0 ? 18 : 0));
+
+        const weekRow = document.createElement("div");
+        weekRow.className = "relative";
+        weekRow.style.minHeight = `${minHeightPx}px`;
+
+        const dayCols = document.createElement("div");
+        dayCols.className = "grid grid-cols-7 divide-x divide-slate-100 dark:divide-slate-800";
+
+        weekCells.forEach((cell) => {
+          const isSelected = cell.ymd === AppState.selectedDateStr;
+          const isToday = cell.ymd === TODAY_STR;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.style.minHeight = `${minHeightPx}px`;
+          btn.className = `calendar-cell text-left p-1.5 sm:p-2 flex flex-col justify-between cursor-pointer ${
+            isSelected
+              ? "bg-brand-500/15 ring-2 ring-inset ring-brand-500"
+              : cell.inMonth
+              ? "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+              : "bg-slate-50/70 dark:bg-slate-950/60 opacity-45"
+          }`;
+
+          const numColor = cell.dow === 0
+            ? "text-rose-500"
+            : cell.dow === 6
+            ? "text-blue-500"
+            : "text-slate-700 dark:text-slate-200";
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-between w-full">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-extrabold ${
+                isToday
+                  ? "bg-emerald-500 text-white shadow-xs"
+                  : isSelected
+                  ? "bg-brand-600 text-white"
+                  : numColor
+              }">${cell.day}</span>
+              ${isToday ? `<span class="text-[9px] font-extrabold text-emerald-500 hidden sm:inline">TODAY</span>` : ""}
+            </div>
+          `;
+
+          btn.addEventListener("click", () => {
+            AppState.selectedDateStr = cell.ymd;
+            AppState.rightPanelViewMode = "day";
+            syncViewModeTabs();
+            renderCalendar();
+            renderRightEventList();
+          });
+
+          dayCols.appendChild(btn);
+        });
+
+        weekRow.appendChild(dayCols);
+
+        // 시작일~종료일 한 줄 연속 가로 막대 바 렌더링
+        if (tracks.length > 0) {
+          const overlay = document.createElement("div");
+          overlay.className = "absolute inset-x-0 top-8 px-0.5 space-y-1 pointer-events-none";
+
+          visibleTracks.forEach((track) => {
+            const row = document.createElement("div");
+            row.className = "grid grid-cols-7 gap-0.5";
+
+            let cursor = 0;
+            track.forEach((seg) => {
+              if (seg.startCol > cursor) {
+                const spacer = document.createElement("div");
+                spacer.style.gridColumn = `span ${seg.startCol - cursor} / span ${seg.startCol - cursor}`;
+                row.appendChild(spacer);
+              }
+              const span = seg.endCol - seg.startCol + 1;
+              if (!AppState.eventColorIndex.has(seg.event.id)) {
+                AppState.eventColorIndex.set(seg.event.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+              }
+              const colorClass = SPAN_BAR_COLORS[AppState.eventColorIndex.get(seg.event.id)];
+              const isEnded = getEventStatus(seg.event, TODAY_STR) === "ended";
+
+              const bar = document.createElement("button");
+              bar.type = "button";
+              bar.style.gridColumn = `span ${span} / span ${span}`;
+              bar.className = `event-span-bar pointer-events-auto text-left px-2 py-0.5 text-[11px] font-bold truncate border shadow-2xs cursor-pointer ${colorClass} ${
+                isEnded ? "line-through decoration-2 opacity-55 saturate-50" : ""
+              } ${
+                seg.isRealStart ? "rounded-l-md" : "border-l-2 border-dashed border-white/80"
+              } ${seg.isRealEnd ? "rounded-r-md" : ""}`;
+              bar.textContent = trStr(seg.event.title);
+              bar.title = `${trStr(seg.event.title)} (${seg.event.startDate} ~ ${seg.event.endDate})`;
+
+              bar.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openDetailModal(seg.event.id);
+              });
+
+              row.appendChild(bar);
+              cursor = seg.endCol + 1;
+            });
+
+            overlay.appendChild(row);
+          });
+
+          if (hiddenTrackCount > 0) {
+            const extraHint = document.createElement("div");
+            extraHint.className = "text-[10px] font-bold text-slate-400 px-1.5";
+            extraHint.innerText = Lang === "en" ? `+${hiddenTrackCount} more` : `+${hiddenTrackCount}건 더 있음`;
+            overlay.appendChild(extraHint);
+          }
+
+          weekRow.appendChild(overlay);
+        }
+
+        grid.appendChild(weekRow);
+      });
+    }
+
+    function createEventCardElement(evt) {
+      const card = document.createElement("div");
+      const status = getEventStatus(evt, TODAY_STR);
+      const isEnded = status === "ended";
+
+      const cardBgClass = isEnded
+        ? "bg-slate-200/50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/60 dark:border-slate-800/60 grayscale opacity-75"
+        : "bg-slate-50 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border-slate-200/80 dark:border-slate-700/80 text-slate-900 dark:text-white shadow-xs hover:shadow-md";
+
+      let statusBadge = "";
+      if (status === "ongoing") {
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">${trStr("진행중")}</span>`;
+      } else if (status === "upcoming") {
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">${trStr("진행예정")}</span>`;
+      } else {
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400">${trStr("종료")}</span>`;
+      }
+
+      const catBadgeClass = isEnded
+        ? "bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400 border-slate-300 dark:border-slate-600"
+        : getCategoryColorBadgeClass(evt.category);
+
+      card.className = `${cardBgClass} p-3.5 rounded-2xl border transition flex flex-col gap-2 group`;
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex-1 min-w-0 cursor-pointer space-y-1" data-open-id="${escapeHtml(evt.id)}">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border shrink-0 ${catBadgeClass}">${escapeHtml(trStr(evt.category))}</span>
+              ${statusBadge}
+              <span class="text-[11px] text-slate-400">${escapeHtml(trStr(evt.organizer))}</span>
+            </div>
+            <h4 class="text-sm font-extrabold leading-snug ${isEnded ? "line-through text-slate-400 dark:text-slate-500" : "group-hover:text-brand-600 dark:group-hover:text-brand-400"} transition">
+              ${escapeHtml(trStr(evt.title))}
+            </h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${escapeHtml(formatRangeDisplay(evt.startDate, evt.endDate))} · 📍 ${escapeHtml(trStr(evt.venue))}</p>
+          </div>
+          <button type="button" title="숨기기" class="btn-hide-evt px-2 py-1 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 transition cursor-pointer shrink-0">
+            ${trStr("숨기기")}
+          </button>
+        </div>
+      `;
+
+      card.querySelector("[data-open-id]").addEventListener("click", () => openDetailModal(evt.id));
+      card.querySelector(".btn-hide-evt").addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteEvent(evt.id);
+      });
+      return card;
+    }
+
+    function syncViewModeTabs() {
+      const dayTab = document.getElementById("tab-view-day");
+      const monthTab = document.getElementById("tab-view-month");
+      const activeCls = "py-1.5 px-3 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs transition cursor-pointer";
+      const inactiveCls = "py-1.5 px-3 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer";
+      dayTab.className = AppState.rightPanelViewMode === "day" ? activeCls : inactiveCls;
+      monthTab.className = AppState.rightPanelViewMode === "month" ? activeCls : inactiveCls;
+    }
+
+    function renderRightEventList() {
+      const heading = document.getElementById("selected-date-heading");
+      const countBadge = document.getElementById("result-badge-count");
+      const listContainer = document.getElementById("event-list-container");
+
+      const filtered = getFilteredEvents();
+      let items = [];
+
+      if (AppState.rightPanelViewMode === "day") {
+        heading.innerText = Lang === "en"
+          ? `${formatDisplayDate(AppState.selectedDateStr)} Events`
+          : `${formatDisplayDate(AppState.selectedDateStr)} 일정`;
+        items = filtered.filter((ev) => isEventActiveOnDate(ev, AppState.selectedDateStr));
+      } else {
+        const monthPrefix = `${AppState.currentYear}-${pad2(AppState.currentMonth)}`;
+        heading.innerText = Lang === "en"
+          ? `All Events in ${MONTHS_EN[AppState.currentMonth - 1]} ${AppState.currentYear}`
+          : `${AppState.currentYear}년 ${AppState.currentMonth}월 전체 일정`;
+        items = filtered
+          .filter((ev) => ev.startDate.startsWith(monthPrefix) || ev.endDate.startsWith(monthPrefix) || (ev.startDate < `${monthPrefix}-01` && ev.endDate > `${monthPrefix}-31`))
+          .sort((a, b) => a.startDate.localeCompare(b.startDate));
+      }
+
+      countBadge.innerText = Lang === "en" ? `${items.length} items` : `${items.length}건`;
+      listContainer.innerHTML = "";
+
+      if (items.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="text-2xl">🌿</div>
+            <p class="text-sm font-bold text-slate-600 dark:text-slate-300">${Lang === "en" ? "No events scheduled for this selection." : "등록된 행사 일정이 없습니다."}</p>
+            <p class="text-xs text-slate-400">${Lang === "en" ? "Click a colored bar on the calendar or try Live Sync." : "달력에서 색상 막대가 표시된 날짜를 클릭하거나 실시간 새로고침을 눌러보세요."}</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach((ev) => listContainer.appendChild(createEventCardElement(ev)));
+    }
+
+    function renderEntrySpotlight() {
+      const cat = AppState.entrySelectedCat;
+      const pool = AppState.events.filter((ev) => cat === "ALL" || ev.category === cat);
+      const todayEvents = pool.filter((ev) => isEventActiveOnDate(ev, TODAY_STR));
+
+      const tagEl = document.getElementById("entry-spotlight-tag");
+      const headEl = document.getElementById("entry-spotlight-heading");
+      const countEl = document.getElementById("entry-spotlight-count");
+      const listEl = document.getElementById("entry-spotlight-list");
+      const nextBarEl = document.getElementById("entry-next-upcoming-bar");
+
+      listEl.innerHTML = "";
+      let displayList = [];
+
+      if (todayEvents.length > 0) {
+        tagEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> ${trStr("금일 진행 중인 행사")}`;
+        headEl.innerText = trStr("오늘 바로 참여할 수 있는 원주 행사");
+        displayList = todayEvents;
+      } else {
+        const upcoming = pool
+          .filter((ev) => ev.startDate > TODAY_STR)
+          .sort((a, b) => a.startDate.localeCompare(b.startDate));
+        tagEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> ${trStr("가장 가까운 예정 행사")}`;
+        headEl.innerText = Lang === "en" ? "No events today — Nearest Upcoming Events" : "오늘은 진행 중인 행사가 없어 가장 가까운 일정을 안내합니다";
+        displayList = upcoming.slice(0, 3);
+      }
+
+      countEl.innerText = Lang === "en" ? `${displayList.length} events` : `${displayList.length}건`;
+
+      if (displayList.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">표시할 예정 행사가 없습니다. 들어가기를 눌러 다른 달 일정을 확인해 보세요.</p>`;
+      } else {
+        displayList.forEach((ev) => {
+          const dDay = diffDays(TODAY_STR, ev.startDate);
+          const badge = dDay <= 0
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-400">TODAY</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300">D-${dDay}</span>`;
+
+          const item = document.createElement("div");
+          item.className = "p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-3";
+          item.innerHTML = `
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getCategoryColorBadgeClass(ev.category)}">${escapeHtml(trStr(ev.category))}</span>
+                ${badge}
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(trStr(ev.title))}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${escapeHtml(formatRangeDisplay(ev.startDate, ev.endDate))} · 📍 ${escapeHtml(trStr(ev.venue))}</p>
+            </div>
+            <button type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white shrink-0 cursor-pointer">
+              ${Lang === "en" ? "Details" : "상세보기"}
+            </button>
+          `;
+          item.querySelector("button").addEventListener("click", () => openDetailModal(ev.id));
+          listEl.appendChild(item);
+        });
+      }
+
+      const nextUpcoming = pool
+        .filter((ev) => ev.startDate > TODAY_STR)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+
+      if (nextUpcoming) {
+        const d = diffDays(TODAY_STR, nextUpcoming.startDate);
+        nextBarEl.innerHTML = `
+          <span>⏭️ <strong>${Lang === "en" ? "Next Upcoming:" : "다음 예정 행사:"}</strong> ${escapeHtml(trStr(nextUpcoming.title))} (${nextUpcoming.startDate}, D-${d})</span>
+          <button type="button" id="btn-jump-next-upcoming" class="text-brand-600 dark:text-brand-400 font-bold hover:underline cursor-pointer">
+            ${Lang === "en" ? "View on Calendar →" : "달력에서 보기 →"}
+          </button>
+        `;
+        const jumpBtn = document.getElementById("btn-jump-next-upcoming");
+        if (jumpBtn) {
+          jumpBtn.addEventListener("click", () => {
+            const [ny, nm] = nextUpcoming.startDate.split("-").map(Number);
+            AppState.currentYear = ny;
+            AppState.currentMonth = nm;
+            AppState.selectedDateStr = nextUpcoming.startDate;
+            switchScreen("app");
+            refreshAllViews();
+          });
+        }
+      } else {
+        nextBarEl.innerHTML = `<span>✨ 원행에서 월별 원주 행사 일정을 자유롭게 탐색해 보세요.</span>`;
+      }
+    }
+
+    function openDetailModal(eventId) {
+      const evt = AppState.events.find((e) => e.id === eventId) || AppState.deletedEvents.find((e) => e.id === eventId);
+      if (!evt) return;
+      AppState.activeModalEventId = evt.id;
+
+      const status = getEventStatus(evt, TODAY_STR);
+      const statusText = status === "ongoing" ? trStr("진행중") : status === "upcoming" ? trStr("진행예정") : trStr("종료");
+
+      document.getElementById("modal-badges").innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${getCategoryColorBadgeClass(evt.category)}">${escapeHtml(trStr(evt.category))}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(statusText)}</span>
+      `;
+      document.getElementById("modal-title").innerText = trStr(evt.title);
+      document.getElementById("modal-date").innerText = formatRangeDisplay(evt.startDate, evt.endDate);
+      document.getElementById("modal-venue").innerText = trStr(evt.venue);
+      document.getElementById("modal-organizer").innerText = trStr(evt.organizer);
+      document.getElementById("modal-fee").innerText = `${trStr(evt.fee)} (${trStr(evt.audience)})`;
+      document.getElementById("modal-desc").innerText = trStr(evt.summary);
+
+      const tag = encodeURIComponent(evt.instaTag || "원주축제");
+      const naverQ = encodeURIComponent(evt.naverQuery || `원주 ${evt.title} 후기`);
+      const mapQ = encodeURIComponent(`강원특별자치도 원주시 ${evt.venue}`);
+
+      document.getElementById("modal-link-insta").href = `https://www.instagram.com/explore/tags/${tag}/`;
+      document.getElementById("modal-link-naver-review").href = `https://search.naver.com/search.naver?where=blog&query=${naverQ}`;
+      document.getElementById("modal-link-google-map").href = `https://www.google.com/maps/search/?api=1&query=${mapQ}`;
+      document.getElementById("modal-link-official").href = evt.officialUrl || "https://www.wonju.go.kr/www/selectCtyhllCldrList.do?key=213&";
+
+      document.getElementById("modal-ai-summary-box").innerText = evt.aiTip
+        ? trStr(evt.aiTip)
+        : (Lang === "en" ? "Click 'Generate AI Summary' for highlights and visit tips." : "우측 'Gemini AI 요약 생성' 버튼을 누르면 핵심 포인트와 방문 꿀팁을 정리해 드립니다.");
+      document.getElementById("modal-ai-sources").innerHTML = "";
+
+      const modal = document.getElementById("event-detail-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("event-detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderExtraEventsModal() {
+      const m = AppState.extraModalMonth;
+      document.getElementById("extra-modal-title").innerText = Lang === "en"
+        ? `Extra Events in ${MONTHS_EN[m - 1]} ${AppState.currentYear}`
+        : `${AppState.currentYear}년 ${m}월 추가 행사 보기`;
+
+      const listEl = document.getElementById("extra-events-list");
+      const items = EXTRA_POOL_BY_MONTH[m] || [];
+      listEl.innerHTML = "";
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-500 dark:text-slate-400 text-center">해당 월에 미리 수집된 추가 행사가 없습니다. 아래 폼에서 새 일정을 직접 등록해 보세요!</div>`;
+        return;
+      }
+
+      items.forEach((item) => {
+        const exists = AppState.events.some((e) => e.id === item.id);
+        const row = document.createElement("div");
+        row.className = "p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3";
+        row.innerHTML = `
+          <div class="space-y-1">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getCategoryColorBadgeClass(item.category)}">${escapeHtml(trStr(item.category))}</span>
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(trStr(item.title))}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${item.startDate} ~ ${item.endDate} · 📍 ${escapeHtml(trStr(item.venue))}</p>
+          </div>
+          <button type="button" ${exists ? "disabled" : ""} class="px-3 py-2 rounded-xl text-xs font-bold ${
+            exists ? "bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed" : "bg-brand-600 hover:bg-brand-500 text-white cursor-pointer"
+          }">
+            ${exists ? "등록됨" : "+ 달력 추가"}
+          </button>
+        `;
+        if (!exists) {
+          row.querySelector("button").addEventListener("click", () => {
+            AppState.events.push({ ...item });
+            AppState.eventColorIndex.set(item.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+            refreshAllViews();
+            renderExtraEventsModal();
+            showToast(`'${item.title}' 일정을 달력에 추가했습니다!`, "success");
+          });
+        }
+        listEl.appendChild(row);
+      });
+    }
+
+    function switchScreen(target) {
+      const entry = document.getElementById("entry-screen");
+      const app = document.getElementById("app-screen");
+      if (target === "app") {
+        entry.classList.add("hidden");
+        app.classList.remove("hidden");
+        app.classList.add("flex");
+      } else {
+        app.classList.add("hidden");
+        app.classList.remove("flex");
+        entry.classList.remove("hidden");
+        renderEntrySpotlight();
+      }
+    }
+
+    // =====================================================================
+    // 백엔드 API 연동 (/api/curate & /api/translate)
+    // =====================================================================
+    async function runLiveMonthSync() {
+      const syncStatusEl = document.getElementById("stat-sync-status");
+      const iconEl = document.getElementById("live-refresh-icon");
+      syncStatusEl.innerText = Lang === "en" ? "Syncing..." : "실시간 동기화 중...";
+      iconEl.classList.add("animate-spin");
+
+      try {
+        const res = await fetch("/api/curate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            year: AppState.currentYear,
+            month: `${AppState.currentMonth}월`,
+            category: AppState.selectedCategory === "ALL" ? "전체" : AppState.selectedCategory,
+            companion: "원주시민·대학생·관광객",
+            note: `${AppState.currentYear}년 ${AppState.currentMonth}월 원주시 실제 축제·문화공연·전시·대학 행사 일정`,
+            userKey: getApiKey()
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          syncStatusEl.innerText = Lang === "en" ? "Sync failed" : "동기화 실패 — API 키 확인";
+          showToast(data.error || "동기화에 실패했습니다.", "info");
+          if (data.code === "NO_KEY") toggleProfileModal(true);
+          return;
+        }
+
+        const hiddenIds = new Set(AppState.deletedEvents.map((e) => e.id));
+        let addedCount = 0;
+
+        (data.recommendations || []).forEach((rec) => {
+          if (hiddenIds.has(rec.id)) return;
+          const dup = AppState.events.some(
+            (e) => e.title.replace(/\s+/g, "") === rec.title.replace(/\s+/g, "") && e.startDate === rec.startDate
+          );
+          if (!dup) {
+            AppState.events.push(rec);
+            AppState.eventColorIndex.set(rec.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+            addedCount++;
+          }
+        });
+
+        const nowTime = new Date().toTimeString().slice(0, 5);
+        syncStatusEl.innerText = Lang === "en"
+          ? `Synced (${nowTime}, +${addedCount})`
+          : `동기화 완료 (${nowTime}, +${addedCount}건)`;
+        refreshAllViews();
+        showToast(
+          addedCount > 0
+            ? `${AppState.currentMonth}월 실시간 행사 ${addedCount}건을 달력에 반영했습니다!`
+            : `${AppState.currentMonth}월 일정이 이미 최신 상태입니다.`,
+          "success"
+        );
+      } catch (err) {
+        syncStatusEl.innerText = Lang === "en" ? "Network error" : "동기화 실패 — 네트워크 확인";
+        showToast("서버 연결 중 오류가 발생했습니다.", "info");
+      } finally {
+        iconEl.classList.remove("animate-spin");
+      }
+    }
+
+    async function runSingleEventAiTip() {
+      const evt = AppState.events.find((e) => e.id === AppState.activeModalEventId) ||
+                  AppState.deletedEvents.find((e) => e.id === AppState.activeModalEventId);
+      if (!evt) return;
+
+      const box = document.getElementById("modal-ai-summary-box");
+      box.innerText = Lang === "en" ? "Generating AI summary..." : "Gemini AI가 행사 핵심 정보와 방문 꿀팁을 정리하고 있습니다...";
+
+      try {
+        const res = await fetch("/api/curate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            eventTitle: evt.title,
+            venue: evt.venue,
+            startDate: evt.startDate,
+            endDate: evt.endDate,
+            userKey: getApiKey()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          box.innerText = `⚠️ ${data.error || "요약 생성 실패"}`;
+          if (data.code === "NO_KEY") toggleProfileModal(true);
+          return;
+        }
+        const rec = (data.recommendations || [])[0];
+        const formatted = rec
+          ? `📌 요약: ${rec.summary}
+💡 방문 꿀팁: ${rec.aiTip}`
+          : (data.courseSummary || "요약 결과를 불러왔습니다.");
+        evt.aiTip = formatted;
+        box.innerText = formatted;
+      } catch (e) {
+        box.innerText = "⚠️ AI 요약 요청 중 오류가 발생했습니다.";
+      }
+    }
+
+    async function runAiCurator() {
+      const resultEl = document.getElementById("ai-curator-result");
+      const persona = document.getElementById("ai-persona-select").value;
+      const period = document.getElementById("ai-period-select").value;
+      const note = document.getElementById("ai-extra-note").value;
+
+      resultEl.classList.remove("hidden");
+      resultEl.innerHTML = `<p class="font-semibold text-brand-400">${Lang === "en" ? "Gemini AI is curating Wonju events..." : "Gemini AI가 맞춤 원주 행사 코스를 추천하고 있습니다..."}</p>`;
+
+      try {
+        const res = await fetch("/api/curate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            year: AppState.currentYear,
+            month: `${AppState.currentMonth}월`,
+            category: AppState.selectedCategory === "ALL" ? "전체" : AppState.selectedCategory,
+            companion: persona,
+            note: `${period} / ${note || "없음"}`,
+            userKey: getApiKey()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          resultEl.innerHTML = `<p class="text-rose-400 font-bold">⚠️ ${escapeHtml(data.error || "추천 생성 실패")}</p>`;
+          if (data.code === "NO_KEY") toggleProfileModal(true);
+          return;
+        }
+
+        const recs = data.recommendations || [];
+        let html = `<div class="space-y-2">
+          <h4 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(data.title || "맞춤 추천 결과")}</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(data.courseSummary || "")}</p>
+        </div>`;
+
+        recs.forEach((r, idx) => {
+          html += `
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-sm text-brand-600 dark:text-brand-400">${idx + 1}. ${escapeHtml(r.title)}</span>
+                <button type="button" data-add-ai-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600 text-white cursor-pointer">+ 달력 담기</button>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">📅 ${escapeHtml(r.startDate)} ~ ${escapeHtml(r.endDate)} · 📍 ${escapeHtml(r.venue)}</p>
+              <p class="text-xs text-slate-700 dark:text-slate-200">${escapeHtml(r.summary)}</p>
+              <p class="text-[11px] text-amber-600 dark:text-amber-300">💡 ${escapeHtml(r.aiTip)}</p>
+            </div>
+          `;
+        });
+
+        resultEl.innerHTML = html;
+        resultEl.querySelectorAll("[data-add-ai-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = recs[Number(btn.dataset.addAiIdx)];
+            if (!item) return;
+            const exists = AppState.events.some((e) => e.title === item.title && e.startDate === item.startDate);
+            if (!exists) {
+              AppState.events.push(item);
+              AppState.eventColorIndex.set(item.id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+              const [ry, rm] = item.startDate.split("-").map(Number);
+              AppState.currentYear = ry;
+              AppState.currentMonth = rm;
+              AppState.selectedDateStr = item.startDate;
+              refreshAllViews();
+              showToast(`'${item.title}' 일정을 달력에 담았습니다!`, "success");
+            } else {
+              showToast("이미 달력에 등록된 일정입니다.", "info");
+            }
+          });
+        });
+      } catch (err) {
+        resultEl.innerHTML = `<p class="text-rose-400 font-bold">⚠️ 네트워크 오류가 발생했습니다.</p>`;
+      }
+    }
+
+    async function toggleLanguage() {
+      Lang = Lang === "ko" ? "en" : "ko";
+      document.querySelectorAll(".lang-toggle-label").forEach((el) => {
+        el.innerText = Lang === "ko" ? "EN" : "한국어";
+      });
+
+      if (Lang === "en") {
+        const missing = [];
+        AppState.events.forEach((ev) => {
+          [ev.title, ev.venue, ev.summary].forEach((txt) => {
+            if (txt && !EN_TRANSLATIONS[txt] && !dynamicEnCache.has(txt)) missing.push(txt);
+          });
+        });
+        const uniqueMissing = [...new Set(missing)].slice(0, 35);
+        if (uniqueMissing.length > 0 && getApiKey()) {
+          try {
+            const res = await fetch("/api/translate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ texts: uniqueMissing, userKey: getApiKey() })
+            });
+            const data = await res.json();
+            if (data.success && Array.isArray(data.translations)) {
+              uniqueMissing.forEach((src, i) => dynamicEnCache.set(src, data.translations[i]));
+            }
+          } catch (e) {}
+        }
+      }
+
+      document.getElementById("today-label").innerText = Lang === "en"
+        ? `Today: ${formatDisplayDate(TODAY_STR)}`
+        : `오늘: ${formatDisplayDate(TODAY_STR)}`;
+      document.getElementById("entry-today-badge").innerText = Lang === "en"
+        ? `Date: ${formatDisplayDate(TODAY_STR)}`
+        : `기준일: ${formatDisplayDate(TODAY_STR)}`;
+
+      refreshAllViews();
+    }
+
+    function changeYearMonth(newYear, newMonth) {
+      AppState.currentYear = newYear;
+      AppState.currentMonth = newMonth;
+      const prefix = `${newYear}-${pad2(newMonth)}`;
+      if (TODAY_STR.startsWith(prefix)) {
+        AppState.selectedDateStr = TODAY_STR;
+      } else {
+        AppState.selectedDateStr = `${prefix}-01`;
+      }
+      refreshAllViews();
+      if (document.getElementById("auto-live-refresh-chk").checked) {
+        runLiveMonthSync();
+      }
+    }
+
+    function refreshAllViews() {
+      updateProfileBadge();
+      renderRestoreButton();
+      renderAppHeaderStats();
+      syncViewModeTabs();
+      renderCalendar();
+      renderRightEventList();
+      renderEntrySpotlight();
+    }
+
+    // =====================================================================
+    // 초기 이벤트 바인딩
+    // =====================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("today-label").innerText = `오늘: ${formatDisplayDate(TODAY_STR)}`;
+      document.getElementById("entry-today-badge").innerText = `기준일: ${formatDisplayDate(TODAY_STR)}`;
+
+      loadDeletedState();
+      refreshAllViews();
+
+      document.getElementById("btn-enter-app").addEventListener("click", () => switchScreen("app"));
+      document.getElementById("btn-back-entry").addEventListener("click", () => switchScreen("entry"));
+
+      document.querySelectorAll(".entry-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AppState.entrySelectedCat = btn.dataset.entryCat;
+          document.querySelectorAll(".entry-cat-btn").forEach((b) => {
+            b.className = b === btn
+              ? "entry-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white cursor-pointer"
+              : "entry-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer";
+          });
+          renderEntrySpotlight();
+        });
+      });
+
+      document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const isDark = document.documentElement.classList.toggle("dark");
+          AppState.theme = isDark ? "dark" : "light";
+          document.querySelectorAll(".theme-toggle-icon").forEach((ic) => (ic.innerText = isDark ? "☀️" : "🌙"));
+          document.querySelectorAll(".theme-toggle-label").forEach((lb) => (lb.innerText = isDark ? trStr("라이트") : trStr("다크")));
+        });
+      });
+
+      document.querySelectorAll(".lang-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", toggleLanguage);
+      });
+
+      document.getElementById("btn-today-jump").addEventListener("click", () => {
+        changeYearMonth(parseInt(TODAY_STR.slice(0, 4), 10), parseInt(TODAY_STR.slice(5, 7), 10));
+      });
+
+      document.getElementById("btn-prev-year").addEventListener("click", () => changeYearMonth(AppState.currentYear - 1, AppState.currentMonth));
+      document.getElementById("btn-next-year").addEventListener("click", () => changeYearMonth(AppState.currentYear + 1, AppState.currentMonth));
+      document.getElementById("btn-prev-month").addEventListener("click", () => {
+        let y = AppState.currentYear, m = AppState.currentMonth - 1;
+        if (m < 1) { y -= 1; m = 12; }
+        changeYearMonth(y, m);
+      });
+      document.getElementById("btn-next-month").addEventListener("click", () => {
+        let y = AppState.currentYear, m = AppState.currentMonth + 1;
+        if (m > 12) { y += 1; m = 1; }
+        changeYearMonth(y, m);
+      });
+
+      document.querySelectorAll(".quick-month-btn").forEach((btn) => {
+        btn.addEventListener("click", () => changeYearMonth(AppState.currentYear, Number(btn.dataset.jumpMonth)));
+      });
+
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AppState.selectedCategory = btn.dataset.category;
+          document.querySelectorAll(".cat-btn").forEach((b) => {
+            b.className = b === btn
+              ? "cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition cursor-pointer"
+              : "cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer";
+          });
+          refreshAllViews();
+        });
+      });
+
+      document.getElementById("organizer-filter").addEventListener("change", (e) => {
+        AppState.selectedOrganizer = e.target.value;
+        refreshAllViews();
+      });
+
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        AppState.searchQuery = e.target.value;
+        refreshAllViews();
+      });
+
+      document.getElementById("tab-view-day").addEventListener("click", () => {
+        AppState.rightPanelViewMode = "day";
+        syncViewModeTabs();
+        renderRightEventList();
+      });
+
+      document.getElementById("tab-view-month").addEventListener("click", () => {
+        AppState.rightPanelViewMode = "month";
+        syncViewModeTabs();
+        renderRightEventList();
+      });
+
+      document.getElementById("btn-live-refresh").addEventListener("click", runLiveMonthSync);
+      document.getElementById("btn-restore-deleted").addEventListener("click", restoreDeletedEvents);
+
+      // 상세 모달
+      document.getElementById("btn-close-detail-modal").addEventListener("click", closeDetailModal);
+      document.getElementById("btn-generate-event-tip").addEventListener("click", runSingleEventAiTip);
+      document.getElementById("btn-modal-delete-event").addEventListener("click", () => {
+        if (AppState.activeModalEventId) {
+          deleteEvent(AppState.activeModalEventId);
+          closeDetailModal();
+        }
+      });
+      document.getElementById("btn-copy-event").addEventListener("click", () => {
+        const evt = AppState.events.find((e) => e.id === AppState.activeModalEventId);
+        if (!evt) return;
+        const txt = `[원행] ${evt.title}
+기간: ${evt.startDate} ~ ${evt.endDate}
+장소: ${evt.venue}
+요금: ${evt.fee}`;
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).catch(() => {});
+        showToast("일정 정보를 클립보드에 복사했습니다.", "success");
+      });
+
+      // 추가 행사 모달
+      document.getElementById("btn-open-extra-modal").addEventListener("click", () => {
+        AppState.extraModalMonth = AppState.currentMonth;
+        renderExtraEventsModal();
+        const m = document.getElementById("extra-events-modal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      });
+      document.getElementById("btn-close-extra-modal").addEventListener("click", () => {
+        const m = document.getElementById("extra-events-modal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+      document.getElementById("btn-extra-prev-month").addEventListener("click", () => {
+        AppState.extraModalMonth = AppState.extraModalMonth === 1 ? 12 : AppState.extraModalMonth - 1;
+        renderExtraEventsModal();
+      });
+      document.getElementById("btn-extra-next-month").addEventListener("click", () => {
+        AppState.extraModalMonth = AppState.extraModalMonth === 12 ? 1 : AppState.extraModalMonth + 1;
+        renderExtraEventsModal();
+      });
+      document.getElementById("custom-event-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("custom-title").value.trim();
+        const venue = document.getElementById("custom-venue").value.trim();
+        const startDate = document.getElementById("custom-start").value;
+        const endDate = document.getElementById("custom-end").value;
+        const category = document.getElementById("custom-category").value;
+        if (!title || !venue || !startDate || !endDate) return;
+
+        const id = `custom-${Date.now()}`;
+        AppState.events.push({
+          id,
+          title,
+          category,
+          organizer: "대학교·지역",
+          startDate,
+          endDate: endDate < startDate ? startDate : endDate,
+          venue,
+          fee: "공식 공고 참고",
+          audience: "전 연령 · 시민 · 청년",
+          summary: `${venue}에서 열리는 사용자 등록 행사입니다.`,
+          officialUrl: "https://www.wonju.go.kr/www/selectCtyhllCldrList.do?key=213&",
+          instaTag: title.replace(/[^가-힣a-zA-Z0-9]/g, ""),
+          naverQuery: `원주 ${title} 후기`
+        });
+        AppState.eventColorIndex.set(id, AppState.eventColorIndex.size % SPAN_BAR_COLORS.length);
+        const [cy, cm] = startDate.split("-").map(Number);
+        changeYearMonth(cy, cm);
+        AppState.selectedDateStr = startDate;
+        refreshAllViews();
+        e.target.reset();
+        const m = document.getElementById("extra-events-modal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+        showToast(`'${title}' 일정을 달력에 등록했습니다!`, "success");
+      });
+
+      // AI 큐레이터 모달
+      document.getElementById("btn-open-ai-modal").addEventListener("click", () => {
+        const m = document.getElementById("ai-curator-modal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      });
+      document.getElementById("btn-close-ai-modal").addEventListener("click", () => {
+        const m = document.getElementById("ai-curator-modal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+      document.getElementById("btn-run-ai-curator").addEventListener("click", runAiCurator);
+
+      // 내 설정(프로필 · API 키) 모달
+      document.getElementById("btn-open-profile-modal").addEventListener("click", () => toggleProfileModal(true));
+      document.getElementById("btn-close-profile-modal").addEventListener("click", () => toggleProfileModal(false));
+      document.getElementById("btn-profile-save").addEventListener("click", saveProfileFromInput);
+      document.getElementById("btn-profile-guest").addEventListener("click", switchToGuest);
+      document.getElementById("btn-profile-export").addEventListener("click", exportHidden);
+      document.getElementById("btn-profile-import").addEventListener("click", importHidden);
+      document.getElementById("btn-profile-wipe").addEventListener("click", wipeProfileData);
+    });
+  </script>
+</body>
+</html>
