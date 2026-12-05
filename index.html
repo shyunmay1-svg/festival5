@@ -979,11 +979,61 @@
       return Lang === "en" ? en : ko;
     }
 
+    function hasKorean(str = "") {
+      return /[가-힣]/.test(String(str));
+    }
+
     function trStr(koText) {
       if (Lang !== "en") return koText;
       if (EN_TRANSLATIONS[koText] !== undefined) return EN_TRANSLATIONS[koText];
       if (dynamicEnCache.has(koText)) return dynamicEnCache.get(koText);
       return koText;
+    }
+
+    async function translateStringsIfEn(strings = []) {
+      if (Lang !== "en") return strings;
+      const unique = [...new Set(strings.filter((s) => typeof s === "string" && s.trim() && hasKorean(s)))];
+      if (unique.length === 0) return strings;
+
+      const localMap = new Map();
+      const toApi = [];
+
+      unique.forEach((txt) => {
+        if (EN_TRANSLATIONS[txt] !== undefined) {
+          localMap.set(txt, EN_TRANSLATIONS[txt]);
+        } else if (dynamicEnCache.has(txt)) {
+          localMap.set(txt, dynamicEnCache.get(txt));
+        } else {
+          toApi.push(txt);
+        }
+      });
+
+      for (let i = 0; i < toApi.length; i += 35) {
+        const chunk = toApi.slice(i, i + 35);
+        try {
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ texts: chunk, userKey: getApiKey() })
+          });
+          const data = await res.json();
+          if (data.success && Array.isArray(data.translations)) {
+            chunk.forEach((src, idx) => {
+              const translated = data.translations[idx];
+              if (translated && typeof translated === "string") {
+                dynamicEnCache.set(src, translated);
+                localMap.set(src, translated);
+              }
+            });
+          } else {
+            break;
+          }
+        } catch (e) {
+          break;
+        }
+      }
+
+      return strings.map((s) => (typeof s === "string" && localMap.has(s) ? localMap.get(s) : s));
     }
 
     const AppState = {
@@ -1907,9 +1957,15 @@
           return;
         }
         const rec = (data.recommendations || [])[0];
-        const formatted = rec
+        let formatted = rec
           ? t(`📌 요약: ${rec.summary}\n💡 방문 꿀팁: ${rec.aiTip}`, `📌 Summary: ${rec.summary}\n💡 Visit Tip: ${rec.aiTip}`)
           : (data.courseSummary || t("요약 결과를 불러왔습니다.", "Summary loaded."));
+
+        if (Lang === "en" && hasKorean(formatted)) {
+          const [trOut] = await translateStringsIfEn([formatted]);
+          if (trOut) formatted = trOut;
+        }
+
         evt.aiTip = formatted;
         box.innerText = formatted;
       } catch (e) {
@@ -1947,10 +2003,33 @@
           return;
         }
 
-        const recs = data.recommendations || [];
+        let recs = Array.isArray(data.recommendations) ? [...data.recommendations] : [];
+        let titleText = data.title || t("맞춤 추천 결과", "Recommended Itinerary");
+        let summaryText = data.courseSummary || "";
+
+        if (Lang === "en") {
+          const rawTexts = [titleText, summaryText];
+          recs.forEach((r) => {
+            rawTexts.push(r.title || "", r.venue || "", r.summary || "", r.aiTip || "");
+          });
+
+          const translatedList = await translateStringsIfEn(rawTexts);
+          let cursor = 0;
+          titleText = translatedList[cursor++] || titleText;
+          summaryText = translatedList[cursor++] || summaryText;
+
+          recs = recs.map((r) => ({
+            ...r,
+            title: translatedList[cursor++] || r.title,
+            venue: translatedList[cursor++] || r.venue,
+            summary: translatedList[cursor++] || r.summary,
+            aiTip: translatedList[cursor++] || r.aiTip
+          }));
+        }
+
         let html = `<div class="space-y-2">
-          <h4 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(data.title || t("맞춤 추천 결과", "Recommended Itinerary"))}</h4>
-          <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(data.courseSummary || "")}</p>
+          <h4 class="font-extrabold text-base text-slate-900 dark:text-white">${escapeHtml(titleText)}</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(summaryText)}</p>
         </div>`;
 
         recs.forEach((r, idx) => {
@@ -2079,34 +2158,12 @@
       const missing = [];
       combined.forEach((ev) => {
         [ev.title, ev.venue, ev.summary, ev.organizer, ev.fee, ev.audience, ev.aiTip].forEach((txt) => {
-          if (txt && EN_TRANSLATIONS[txt] === undefined && !dynamicEnCache.has(txt)) {
+          if (txt && EN_TRANSLATIONS[txt] === undefined && !dynamicEnCache.has(txt) && hasKorean(txt)) {
             missing.push(txt);
           }
         });
       });
-      const uniqueMissing = [...new Set(missing)];
-      if (uniqueMissing.length === 0) return;
-
-      for (let i = 0; i < uniqueMissing.length; i += 35) {
-        const chunk = uniqueMissing.slice(i, i + 35);
-        try {
-          const res = await fetch("/api/translate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ texts: chunk, userKey: getApiKey() })
-          });
-          const data = await res.json();
-          if (data.success && Array.isArray(data.translations)) {
-            chunk.forEach((src, idx) => {
-              if (data.translations[idx]) dynamicEnCache.set(src, data.translations[idx]);
-            });
-          } else {
-            break;
-          }
-        } catch (e) {
-          break;
-        }
-      }
+      await translateStringsIfEn(missing);
     }
 
     async function toggleLanguage() {
